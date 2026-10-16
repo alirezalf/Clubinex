@@ -29,7 +29,7 @@ export default function RewardsList({ rewards, clubs }: Props) {
     const [editingReward, setEditingReward] = useState<Reward | null>(null);
 
     // Form for Creating/Editing Reward
-    const { data, setData, post, processing, reset, clearErrors, transform } = useForm({
+    const { data, setData, post, processing, reset, clearErrors, transform, errors } = useForm({
         title: '',
         points_cost: '',
         cash_cost: '0',

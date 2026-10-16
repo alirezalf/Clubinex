@@ -1,6 +1,17 @@
 import { router } from '@inertiajs/react';
 import clsx from 'clsx';
-import { Search, X, Loader2, Package, User, ChevronRight, Sparkles, Command, Users, ShoppingBag } from 'lucide-react';
+import {
+    Search,
+    X,
+    Loader2,
+    Package,
+    User,
+    ChevronRight,
+    Sparkles,
+    Users,
+    ShoppingBag,
+    Command,
+} from 'lucide-react';
 import React, { useState, useEffect, useRef } from 'react';
 import { http as axios } from '@/Utils/http';
 
@@ -18,6 +29,21 @@ interface Props {
     className?: string;
 }
 
+/* ==================================================================
+   ⚡ انیمیشن‌های سراسری
+   ================================================================== */
+const SEARCH_ANIMATIONS = `
+@keyframes gradientShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.animate-gradient {
+    background-size: 200% 200%;
+    animation: gradientShift 6s ease infinite;
+}
+`;
+
 export default function GlobalSearch({ isAdmin, className }: Props) {
     const [query, setQuery] = useState('');
     const [searchType, setSearchType] = useState<'product' | 'user'>('product');
@@ -29,11 +55,12 @@ export default function GlobalSearch({ isAdmin, className }: Props) {
     const inputRef = useRef<HTMLInputElement>(null);
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    // شورتکات Ctrl+K برای فوکوس روی جستجو
+    /* ---------- شورتکات Ctrl+K ---------- */
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
-            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
+                e.stopPropagation();
                 inputRef.current?.focus();
             }
         };
@@ -41,10 +68,13 @@ export default function GlobalSearch({ isAdmin, className }: Props) {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, []);
 
-    // بستن دراپ‌داون با کلیک بیرون و Esc
+    /* ---------- بستن دراپ‌دان با کلیک بیرون و Esc ---------- */
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
-            if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+            if (
+                containerRef.current &&
+                !containerRef.current.contains(event.target as Node)
+            ) {
                 setShowDropdown(false);
                 setIsFocused(false);
             }
@@ -66,7 +96,7 @@ export default function GlobalSearch({ isAdmin, className }: Props) {
         };
     }, []);
 
-    // اجرای جستجو با Debounce
+    /* ---------- جستجو با Debounce ---------- */
     useEffect(() => {
         if (query.trim().length < 2) {
             setResults([]);
@@ -80,17 +110,18 @@ export default function GlobalSearch({ isAdmin, className }: Props) {
         setShowDropdown(true);
 
         timeoutRef.current = setTimeout(() => {
-            axios.get(route('api.global.search'), {
-                params: { q: query, type: searchType }
-            })
-            .then(res => {
-                setResults(res.data);
-                setIsLoading(false);
-            })
-            .catch(() => {
-                setResults([]);
-                setIsLoading(false);
-            });
+            axios
+                .get(route('api.global.search'), {
+                    params: { q: query, type: searchType },
+                })
+                .then((res) => {
+                    setResults(res.data);
+                    setIsLoading(false);
+                })
+                .catch(() => {
+                    setResults([]);
+                    setIsLoading(false);
+                });
         }, 500);
 
         return () => {
@@ -111,73 +142,106 @@ export default function GlobalSearch({ isAdmin, className }: Props) {
         router.visit(url);
     };
 
+    const isMac =
+        typeof navigator !== 'undefined' && navigator.platform.includes('Mac');
+
     return (
         <div
             ref={containerRef}
-            className={clsx("relative w-full z-50", className)}
+            className={clsx('relative z-50 w-full', className)}
         >
+            <style dangerouslySetInnerHTML={{ __html: SEARCH_ANIMATIONS }} />
+
             <div className="flex gap-2">
-                {/* انتخابگر نوع جستجو (فقط برای ادمین) */}
+                {/* ================================================================
+                    انتخابگر نوع جستجو (فقط ادمین) — بدون blur نئونی
+                ================================================================ */}
                 {isAdmin && (
-                    <div className="relative group">
-                        <div className={clsx(
-                            "absolute -inset-0.5 bg-gradient-to-r from-amber-500 to-amber-600 rounded-xl blur opacity-0 group-hover:opacity-30 transition duration-300",
-                            isFocused && "opacity-30"
-                        )} />
+                    <div className="relative shrink-0">
                         <select
                             value={searchType}
-                            onChange={(e) => setSearchType(e.target.value as any)}
-                            className="relative bg-[var(--header-bg)] border border-[var(--header-border)] rounded-xl text-xs font-bold text-[var(--header-text)] focus:ring-2 focus:ring-amber-500/20 cursor-pointer px-3 py-2.5 outline-none h-[42px] shrink-0 appearance-none pl-8 transition-all hover:border-amber-500"
+                            onChange={(e) =>
+                                setSearchType(e.target.value as any)
+                            }
+                            className={clsx(
+                                'peer relative cursor-pointer appearance-none rounded-xl border py-3 pr-8 pl-3 text-xs font-bold transition-all duration-300 outline-none',
+                                isFocused
+                                    ? 'border-amber-500 shadow-md shadow-amber-500/10'
+                                    : 'border-[var(--header-border)] hover:border-amber-500/50',
+                            )}
                             style={{
                                 backgroundColor: 'var(--header-bg)',
                                 color: 'var(--header-text)',
-                                borderColor: 'var(--header-border)'
                             }}
                         >
-                            <option value="product" className="bg-white text-gray-800">محصول</option>
-                            <option value="user" className="bg-white text-gray-800">کاربر</option>
+                            <option
+                                value="product"
+                                className="bg-white text-gray-800"
+                            >
+                                محصول
+                            </option>
+                            <option
+                                value="user"
+                                className="bg-white text-gray-800"
+                            >
+                                کاربر
+                            </option>
                         </select>
-                        <div className="absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none">
+
+                        {/* آیکون سمت راست select */}
+                        <div className="pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 items-center">
                             {searchType === 'product' ? (
-                                <ShoppingBag size={14} className="text-amber-500" />
+                                <ShoppingBag
+                                    size={14}
+                                    className="text-amber-500"
+                                />
                             ) : (
                                 <Users size={14} className="text-amber-500" />
                             )}
                         </div>
+
+                        {/* فلش کوچک سمت چپ */}
+                        <ChevronRight
+                            size={12}
+                            className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 rotate-90 text-[var(--header-text-muted)]"
+                        />
                     </div>
                 )}
 
-                {/* فیلد ورودی */}
-                <div className="relative flex-1 group">
-                    {/* افکت گلو */}
-                    <div className={clsx(
-                        "absolute -inset-0.5 bg-gradient-to-r from-amber-500 to-amber-600 rounded-xl blur opacity-0 transition-all duration-500",
-                        (isFocused || query) && "opacity-20",
-                        isFocused && "opacity-30 animate-pulse"
-                    )} />
-
-                    {/* کانتینر اصلی اینپوت */}
-                    <div className={clsx(
-                        "relative flex items-center w-full bg-[var(--header-bg)] backdrop-blur-xl rounded-xl border transition-all duration-300",
-                        isFocused
-                            ? "border-amber-500 shadow-lg shadow-amber-500/20 scale-[1.02]"
-                            : "border-[var(--header-border)] hover:border-amber-500/50 hover:shadow-md"
-                    )}>
-                        {/* آیکون سمت راست */}
-                        <div className={clsx(
-                            "absolute right-3 flex items-center justify-center transition-all duration-300",
-                            isFocused ? "text-amber-500" : "text-[var(--header-text-muted)]",
-                            isLoading && "animate-pulse"
-                        )}>
+                {/* ================================================================
+                    فیلد ورودی — تمیز و بدون پرش
+                ================================================================ */}
+                <div className="group relative flex-1">
+                    <div
+                        className={clsx(
+                            'relative flex w-full items-center rounded-xl border backdrop-blur-xl transition-all duration-300',
+                            isFocused
+                                ? 'border-amber-500 shadow-lg shadow-amber-500/10'
+                                : 'border-[var(--header-border)] hover:border-amber-500/50',
+                        )}
+                        style={{ backgroundColor: 'var(--header-bg)' }}
+                    >
+                        {/* آیکون سمت راست (داخل اینپوت در RTL یعنی سمت راست) */}
+                        <div
+                            className={clsx(
+                                'absolute right-3 flex items-center justify-center transition-all duration-300',
+                                isFocused
+                                    ? 'text-amber-500'
+                                    : 'text-[var(--header-text-muted)]',
+                            )}
+                        >
                             {isLoading ? (
-                                <Loader2 size={18} className="animate-spin text-amber-500" />
+                                <Loader2
+                                    size={18}
+                                    className="animate-spin text-amber-500"
+                                />
                             ) : (
                                 <Search
                                     size={18}
                                     className={clsx(
-                                        "transition-transform duration-300",
-                                        isFocused && "scale-110",
-                                        query && "text-amber-500"
+                                        'transition-all duration-300',
+                                        isFocused && 'scale-110',
+                                        query && 'text-amber-500',
                                     )}
                                 />
                             )}
@@ -191,11 +255,15 @@ export default function GlobalSearch({ isAdmin, className }: Props) {
                             onChange={(e) => setQuery(e.target.value)}
                             onFocus={() => {
                                 setIsFocused(true);
-                                if(query.length >= 2) setShowDropdown(true);
+                                if (query.length >= 2) setShowDropdown(true);
                             }}
                             onBlur={() => setIsFocused(false)}
-                            placeholder={searchType === 'user' ? "جستجوی نام یا موبایل..." : "جستجوی محصول..."}
-                            className="w-full pl-20 pr-10 py-3 bg-transparent outline-none text-sm transition-all"
+                            placeholder={
+                                searchType === 'user'
+                                    ? 'جستجوی نام یا موبایل...'
+                                    : 'جستجوی محصول...'
+                            }
+                            className="w-full bg-transparent py-3 pr-10 pl-20 text-sm transition-all outline-none placeholder:text-[var(--header-text-muted)]/60"
                             style={{ color: 'var(--header-text)' }}
                         />
 
@@ -203,24 +271,41 @@ export default function GlobalSearch({ isAdmin, className }: Props) {
                         {query && (
                             <button
                                 onClick={handleClear}
-                                className="absolute left-3 flex items-center justify-center w-6 h-6 rounded-full bg-[var(--header-hover)] hover:bg-red-100 text-[var(--header-text-muted)] hover:text-red-500 transition-all duration-300 hover:scale-110 active:scale-90 group/clear"
+                                className="group/clear absolute left-3 flex h-6 w-6 items-center justify-center rounded-full transition-all duration-300 hover:scale-110 active:scale-90"
+                                style={{
+                                    backgroundColor: 'var(--header-hover)',
+                                    color: 'var(--header-text-muted)',
+                                }}
                                 type="button"
                                 title="پاک کردن"
                             >
-                                <X size={14} className="transition-transform group-hover/clear:rotate-90" />
+                                <X
+                                    size={14}
+                                    className="transition-transform duration-300 group-hover/clear:rotate-90 group-hover/clear:text-red-500"
+                                />
                             </button>
                         )}
 
                         {/* شورتکات صفحه کلید */}
                         {!query && !isFocused && (
                             <div className="absolute left-3 flex items-center gap-1 text-xs">
-                                <kbd className="px-1.5 py-0.5 bg-[var(--header-hover)] rounded text-[10px] font-mono border border-[var(--header-border)] shadow-sm"
-                                    style={{ color: 'var(--header-text-muted)' }}
+                                <kbd
+                                    className="flex h-[22px] min-w-[22px] items-center justify-center rounded-md border px-1.5 font-mono text-[10px] shadow-sm transition-colors"
+                                    style={{
+                                        backgroundColor: 'var(--header-hover)',
+                                        borderColor: 'var(--header-border)',
+                                        color: 'var(--header-text-muted)',
+                                    }}
                                 >
-                                    {navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'}
+                                    {isMac ? '⌘' : 'Ctrl'}
                                 </kbd>
-                                <kbd className="px-1.5 py-0.5 bg-[var(--header-hover)] rounded text-[10px] font-mono border border-[var(--header-border)] shadow-sm"
-                                    style={{ color: 'var(--header-text-muted)' }}
+                                <kbd
+                                    className="flex h-[22px] min-w-[22px] items-center justify-center rounded-md border px-1.5 font-mono text-[10px] shadow-sm transition-colors"
+                                    style={{
+                                        backgroundColor: 'var(--header-hover)',
+                                        borderColor: 'var(--header-border)',
+                                        color: 'var(--header-text-muted)',
+                                    }}
                                 >
                                     K
                                 </kbd>
@@ -228,104 +313,192 @@ export default function GlobalSearch({ isAdmin, className }: Props) {
                         )}
                     </div>
 
-                    {/* تگ "جستجوی سریع" در هاور */}
+                    {/* Tooltip جستجوی سریع — فقط وقتی هاور و خالی و غیرفوکوس */}
                     {!query && !isFocused && (
-                        <div className="mt-20 absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs py-1 px-2 rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
-                            <Sparkles size={12} className="inline ml-1 text-amber-400" />
-                            جستجوی سریع با Ctrl+K
-                            <div className="absolute -top-1 left-1/2 transform -translate-x-1/2 w-2 h-2 bg-red-800 rotate-45" />
+                        <div className="pointer-events-none absolute -bottom-10 left-1/2 z-50 -translate-x-1/2 translate-y-1 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                            <div className="relative flex items-center gap-1.5 rounded-lg bg-gray-900 px-3 py-1.5 text-[11px] whitespace-nowrap text-white shadow-xl">
+                                <Sparkles
+                                    size={11}
+                                    className="text-amber-400"
+                                />
+                                <span>جستجوی سریع با</span>
+                                <kbd className="rounded bg-white/10 px-1 font-mono text-[10px]">
+                                    {isMac ? '⌘K' : 'Ctrl+K'}
+                                </kbd>
+                                <div className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-gray-900"></div>
+                            </div>
                         </div>
                     )}
                 </div>
             </div>
 
-            {/* دراپ‌داون نتایج */}
-            {showDropdown && query.length >= 2 && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200 z-50">
+            {/* ================================================================
+                دراپ‌دان نتایج — با انیمیشن ورود
+            ================================================================ */}
+            <div
+                className={clsx(
+                    'absolute top-full right-0 left-0 z-50 mt-2 origin-top transition-all duration-300',
+                    showDropdown && query.length >= 2
+                        ? 'visible translate-y-0 scale-100 opacity-100'
+                        : 'pointer-events-none invisible -translate-y-2 scale-95 opacity-0',
+                )}
+            >
+                <div className="overflow-hidden rounded-2xl border border-gray-100/80 bg-white shadow-2xl backdrop-blur-xl">
+                    {/* نوار گرادیانت بالای دراپ‌دان */}
+                    <div className="animate-gradient h-0.5 bg-gradient-to-r from-amber-400 via-orange-400 to-amber-400"></div>
+
                     {/* هدر نتایج */}
-                    <div className="px-4 py-3 bg-gradient-to-l from-amber-50 to-transparent border-b border-gray-100 flex items-center justify-between">
+                    <div className="flex items-center justify-between border-b border-gray-100 bg-gradient-to-l from-amber-50/60 to-transparent px-4 py-3">
                         <div className="flex items-center gap-2">
-                            {searchType === 'product' ? (
-                                <Package size={16} className="text-amber-500" />
-                            ) : (
-                                <User size={16} className="text-amber-500" />
-                            )}
-                            <span className="text-xs font-bold text-gray-600">
-                                نتایج جستجو برای "{query}"
+                            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-100">
+                                {searchType === 'product' ? (
+                                    <Package
+                                        size={13}
+                                        className="text-amber-600"
+                                    />
+                                ) : (
+                                    <User
+                                        size={13}
+                                        className="text-amber-600"
+                                    />
+                                )}
+                            </div>
+                            <span className="text-xs font-bold text-gray-700">
+                                نتایج برای &laquo;{query}&raquo;
                             </span>
                         </div>
-                        <span className="text-[10px] bg-amber-100 text-amber-700 px-2 py-1 rounded-full">
+                        <span className="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-700">
                             {results.length} مورد
                         </span>
                     </div>
 
                     {/* لیست نتایج */}
                     {isLoading ? (
-                        <div className="p-8 text-center">
-                            <Loader2 size={32} className="mx-auto mb-2 animate-spin text-amber-500" />
-                            <p className="text-xs text-gray-400">در حال جستجو...</p>
+                        <div className="p-10 text-center">
+                            <Loader2
+                                size={32}
+                                className="mx-auto mb-3 animate-spin text-amber-500"
+                            />
+                            <p className="text-xs font-medium text-gray-400">
+                                در حال جستجو...
+                            </p>
                         </div>
                     ) : results.length > 0 ? (
-                        <div className="max-h-96 overflow-y-auto py-2">
+                        <div className="max-h-96 overflow-y-auto py-1">
                             {results.map((result, index) => (
                                 <button
                                     key={result.id}
-                                    onClick={() => handleResultClick(result.url)}
-                                    className="w-full text-right px-3 py-2 hover:bg-gray-50 flex items-center gap-3 transition-all group relative"
+                                    onClick={() =>
+                                        handleResultClick(result.url)
+                                    }
+                                    className="group relative flex w-full items-center gap-3 px-3 py-2.5 text-right transition-all duration-200 hover:bg-gradient-to-l hover:from-amber-50/60 hover:to-transparent"
                                 >
-                                    {/* خط جداکننده (بجز آخرین مورد) */}
+                                    {/* جداکننده گرادیانتی بجز آخرین مورد */}
                                     {index < results.length - 1 && (
-                                        <div className="absolute bottom-0 right-12 left-3 h-px bg-gray-100" />
+                                        <div className="absolute right-16 bottom-0 left-3 h-px bg-gradient-to-l from-transparent via-gray-100 to-transparent" />
                                     )}
 
-                                    {/* آیکون */}
-                                    <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-gray-100 to-gray-50 border border-gray-200 flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-105 transition-transform">
-                                        {result.image ? (
-                                            <img src={result.image} alt={result.title} className="w-full h-full object-cover" />
-                                        ) : (
-                                            result.type === 'user' ?
-                                                <User size={20} className="text-gray-400" /> :
-                                                <Package size={20} className="text-gray-400" />
-                                        )}
+                                    {/* آیکون/تصویر */}
+                                    <div className="relative shrink-0">
+                                        <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-gradient-to-br from-gray-50 to-gray-100 transition-all duration-300 group-hover:scale-105 group-hover:border-amber-300 group-hover:shadow-md group-hover:shadow-amber-500/10">
+                                            {result.image ? (
+                                                <img
+                                                    src={result.image}
+                                                    alt={result.title}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            ) : result.type === 'user' ? (
+                                                <User
+                                                    size={18}
+                                                    className="text-gray-400 transition-colors group-hover:text-amber-500"
+                                                />
+                                            ) : (
+                                                <Package
+                                                    size={18}
+                                                    className="text-gray-400 transition-colors group-hover:text-amber-500"
+                                                />
+                                            )}
+                                        </div>
                                     </div>
 
                                     {/* متن */}
-                                    <div className="flex-1 min-w-0">
-                                        <div className="font-bold text-gray-800 text-sm truncate group-hover:text-amber-600 transition-colors">
+                                    <div className="min-w-0 flex-1">
+                                        <div className="truncate text-sm font-bold text-gray-800 transition-colors group-hover:text-amber-600">
                                             {result.title}
                                         </div>
-                                        <div className="text-xs text-gray-500 truncate flex items-center gap-1">
-                                            <span className="w-1 h-1 rounded-full bg-gray-300" />
-                                            {result.subtitle}
+                                        <div className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-gray-500">
+                                            <span className="h-1 w-1 rounded-full bg-gray-300" />
+                                            <span className="truncate">
+                                                {result.subtitle}
+                                            </span>
                                         </div>
                                     </div>
 
-                                    {/* نوع نتیجه */}
-                                    <div className="text-[10px] px-2 py-1 rounded-full bg-gray-100 text-gray-500 group-hover:bg-amber-100 group-hover:text-amber-700 transition-colors">
-                                        {result.type === 'user' ? 'کاربر' : 'محصول'}
+                                    {/* برچسب نوع */}
+                                    <div
+                                        className={clsx(
+                                            'shrink-0 rounded-full px-2 py-1 text-[10px] font-bold transition-all duration-300',
+                                            result.type === 'user'
+                                                ? 'bg-blue-50 text-blue-600 group-hover:bg-blue-100'
+                                                : 'bg-amber-50 text-amber-600 group-hover:bg-amber-100',
+                                        )}
+                                    >
+                                        {result.type === 'user'
+                                            ? 'کاربر'
+                                            : 'محصول'}
                                     </div>
 
-                                    <ChevronRight size={16} className="text-gray-300 group-hover:text-amber-500 group-hover:translate-x-1 transition-all" />
+                                    {/* فلش */}
+                                    <ChevronRight
+                                        size={16}
+                                        className="shrink-0 text-gray-300 transition-all duration-300 group-hover:translate-x-[-4px] group-hover:text-amber-500"
+                                    />
                                 </button>
                             ))}
                         </div>
                     ) : (
-                        <div className="p-8 text-center">
-                            <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gray-100 flex items-center justify-center">
-                                <Search size={24} className="text-gray-400" />
+                        <div className="p-10 text-center">
+                            <div className="relative mx-auto mb-4 h-16 w-16">
+                                <div className="absolute inset-0 rounded-full bg-amber-100 opacity-60 blur-xl" />
+                                <div className="relative flex h-16 w-16 items-center justify-center rounded-full border border-gray-200 bg-gradient-to-br from-gray-50 to-gray-100">
+                                    <Search
+                                        size={22}
+                                        className="text-gray-400"
+                                    />
+                                </div>
                             </div>
-                            <p className="text-sm font-medium text-gray-600 mb-1">نتیجه‌ای یافت نشد</p>
-                            <p className="text-xs text-gray-400">عبارت دیگری را جستجو کنید</p>
+                            <p className="mb-1 text-sm font-bold text-gray-700">
+                                نتیجه‌ای یافت نشد
+                            </p>
+                            <p className="text-xs text-gray-400">
+                                عبارت دیگری را جستجو کنید
+                            </p>
                         </div>
                     )}
 
                     {/* فوتر */}
-                    <div className="px-4 py-2 bg-gray-50 border-t border-gray-100 text-[10px] text-gray-400 flex items-center justify-between">
-                        <span>برای انتخاب از کلیدهای ↑ ↓ استفاده کنید</span>
-                        <kbd className="px-1.5 py-0.5 bg-white rounded border border-gray-200 text-gray-500">ESC</kbd>
+                    <div className="flex items-center justify-between border-t border-gray-100 bg-gradient-to-l from-gray-50/60 to-transparent px-4 py-2.5 text-[10px] text-gray-400">
+                        <div className="flex items-center gap-3">
+                            <span className="flex items-center gap-1">
+                                <Command size={11} />
+                                <span>ناوبری</span>
+                            </span>
+                            <span className="flex items-center gap-1">
+                                <kbd className="rounded border border-gray-200 bg-white px-1 py-0.5 font-mono text-[9px] text-gray-500">
+                                    ↑↓
+                                </kbd>
+                                <span>انتخاب</span>
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                            <kbd className="rounded border border-gray-200 bg-white px-1.5 py-0.5 font-mono text-[9px] text-gray-500">
+                                ESC
+                            </kbd>
+                            <span>بستن</span>
+                        </div>
                     </div>
                 </div>
-            )}
+            </div>
         </div>
     );
 }

@@ -316,7 +316,7 @@ const GeneralClubSettings = () => {
 }
 
 const ClubCard = ({ club }: any) => {
-    const { data, setData, post, processing } = useForm({
+    const { data, setData, post, processing, errors } = useForm({
         name: club.name,
         min_points: club.min_points,
         joining_cost: club.joining_cost,

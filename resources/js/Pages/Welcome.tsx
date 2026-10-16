@@ -17,6 +17,9 @@ export default function Welcome({ seo, slider }: { seo: SeoData, slider: any }) 
             <Head>
                 <title>{seo.title}</title>
                 <meta name="description" content={seo.description} />
+                <meta property="og:title" content={seo.title} />
+                <meta property="og:description" content={seo.description} />
+                <meta name="theme-color" content="#4f46e5" />
             </Head>
 
             {/* Dynamic Slider or Fallback */}

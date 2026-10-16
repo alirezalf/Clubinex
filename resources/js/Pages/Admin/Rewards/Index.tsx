@@ -12,6 +12,7 @@ interface Reward {
     id: number;
     title: string;
     points_cost: number;
+    cash_cost: number;
     type: string;
     stock: number;
     description: string;
