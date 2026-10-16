@@ -7,6 +7,7 @@ use App\Models\SystemSetting;
 use App\Models\NotificationTemplate;
 use App\Models\EmailTheme;
 use App\Models\User;
+use App\Http\Requests\Admin\UpdateSettingsRequest;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Storage;
@@ -31,13 +32,27 @@ class SettingController extends Controller
         $notificationTemplates = collect();
         $emailThemes = collect();
         $smsTemplates = collect();
+        $liveChatDepartments = collect();
         $machineId = null;
         $licenseInfo = null;
 
-        if ($tab === 'support') {
+        if (in_array($tab, ['support', 'live_chat'], true)) {
             $admins = User::whereHas('roles', function($q) {
                 $q->whereIn('name', ['super-admin', 'admin', 'staff']);
             })->select('id', 'first_name', 'last_name', 'email', 'avatar')->get();
+        }
+
+        if ($tab === 'live_chat') {
+            $liveChatDepartments = \App\Models\LiveChatDepartment::with('agents:id,first_name,last_name,email')
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get()
+                ->map(fn ($department) => [
+                    'id' => $department->id,
+                    'name' => $department->name,
+                    'description' => $department->description,
+                    'agent_ids' => $department->agents->pluck('id')->all(),
+                ]);
         }
 
         if ($tab === 'security') {
@@ -91,6 +106,7 @@ class SettingController extends Controller
             'emailThemes' => $emailThemes,
             'smsTemplates' => $smsTemplates,
             'admins' => $admins,
+            'liveChatDepartments' => $liveChatDepartments,
             'roles' => $roles ?? [],
             'machine_id' => $machineId,
             'license_info' => $licenseInfo,
@@ -98,7 +114,7 @@ class SettingController extends Controller
         ]);
     }
 
-    public function update(Request $request)
+    public function update(UpdateSettingsRequest $request)
     {
         // Request::except() only contains normal input. Merge uploaded files as
         // well; otherwise a tab containing only a newly selected image never
@@ -107,7 +123,13 @@ class SettingController extends Controller
             $request->except(['_token', '_method']),
             $request->allFiles()
         );
+
         $themeKeys = ThemeService::getAllowedKeys();
+        $quickAccessItems = $request->input('quick_access_items', []);
+        if ($request->has('quick_access_items')) {
+            SystemSetting::setValue('theme', 'quick_access_items', array_values(array_unique($quickAccessItems)));
+            unset($data['quick_access_items']);
+        }
 
         // 1. Handle Reset Personal Theme
         if ($request->has('reset_personal_theme')) {
@@ -128,7 +150,8 @@ class SettingController extends Controller
                 $moduleKeys = [
                     'enable_referrals', 'enable_wallet', 'enable_clubs',
                     'enable_products', 'enable_rewards', 'enable_lucky_wheel',
-                    'enable_surveys', 'enable_tickets', 'enable_reports'
+                    'enable_surveys', 'enable_tickets', 'enable_reports', 'enable_live_chat',
+                    'enable_live_chat_departments'
                 ];
 
                 SystemSetting::setValue('general', 'license_key', $licenseKey);
@@ -140,7 +163,7 @@ class SettingController extends Controller
             }
 
             unset($data['license_key']);
-            foreach (['enable_referrals', 'enable_wallet', 'enable_clubs', 'enable_products', 'enable_rewards', 'enable_lucky_wheel', 'enable_surveys', 'enable_tickets', 'enable_reports'] as $k) {
+            foreach (['enable_referrals', 'enable_wallet', 'enable_clubs', 'enable_products', 'enable_rewards', 'enable_lucky_wheel', 'enable_surveys', 'enable_tickets', 'enable_reports', 'enable_live_chat', 'enable_live_chat_departments'] as $k) {
                 if(isset($data[$k])) unset($data[$k]);
             }
         }
@@ -189,6 +212,10 @@ class SettingController extends Controller
                 $group = 'sms';
             } elseif (str_starts_with($key, 'wp_')) {
                 $group = 'wordpress';
+            } elseif (str_starts_with($key, 'live_chat_')) {
+                $group = 'live_chat';
+            } elseif ($key === 'support_agents') {
+                $group = 'support';
             } elseif (str_starts_with($key, 'enable_')) {
                 $group = 'modules';
             } else {
@@ -240,6 +267,8 @@ class SettingController extends Controller
                         'primary_color' => '#0284c7',
                         'sidebar_bg' => '#ffffff',
                         'sidebar_text' => '#1f2937',
+                        'sidebar_hover_bg' => 'rgba(0,0,0,0.05)',
+                        'sidebar_hover_text' => '#1f2937',
                         'sidebar_texture' => 'none',
                         'header_bg' => 'rgba(255,255,255,0.8)',
                         'radius_size' => '0.75rem',

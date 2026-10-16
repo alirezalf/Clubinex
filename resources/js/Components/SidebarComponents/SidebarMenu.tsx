@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import clsx from 'clsx';
-import { Zap, ChevronLeft, ChevronDown, Search, Sparkles } from 'lucide-react';
+import { Zap, ChevronLeft, ChevronDown, Search, Sparkles, MessageSquare } from 'lucide-react';
 import React, { useRef, useLayoutEffect, useState, useEffect } from 'react';
 
 interface MenuItem {
@@ -10,6 +10,8 @@ interface MenuItem {
     group: string;
     badge?: number;
     description?: string;
+    permission?: string;
+    module?: string;
     subItems?: MenuItem[];
 }
 
@@ -24,7 +26,9 @@ interface Props {
 
 export default function SidebarMenu({ isCollapsed, setIsOpen, menuGroups, adminItems, isAdmin, searchTerm }: Props) {
     const { url } = usePage<any>();
-    const { modules } = usePage<any>().props;
+    const { modules, auth } = usePage<any>().props;
+    const permissions: string[] = auth?.user?.permissions || [];
+    const roles: string[] = auth?.user?.roles || [];
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const [hoveredItem, setHoveredItem] = useState<string | null>(null);
     const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
@@ -157,6 +161,9 @@ export default function SidebarMenu({ isCollapsed, setIsOpen, menuGroups, adminI
         return items.filter(item => {
             // Check module license
             if ((item as any).module && modules && (modules[(item as any).module] === '0' || modules[(item as any).module] === false)) {
+                return false;
+            }
+            if (item.permission && !permissions.includes(item.permission)) {
                 return false;
             }
             if (!searchTerm) return true;
@@ -335,6 +342,18 @@ export default function SidebarMenu({ isCollapsed, setIsOpen, menuGroups, adminI
         );
     };
 
+    const liveChatItem: MenuItem = {
+        name: 'پاسخ‌گویی به چت زنده',
+        icon: MessageSquare,
+        href: route('admin.live-chat.index'),
+        group: 'support',
+        permission: 'live_chat.view',
+        description: 'پاسخ زنده به کاربران و بازدیدکنندگان',
+        module: 'enable_live_chat',
+    };
+    const isSupportAgent = roles.some(role => ['super-admin', 'admin', 'staff'].includes(role));
+    const showLiveChatLink = isSupportAgent && filterItems([liveChatItem]).length > 0;
+
     return (
         <div
             ref={scrollContainerRef}
@@ -345,13 +364,20 @@ export default function SidebarMenu({ isCollapsed, setIsOpen, menuGroups, adminI
             }}
         >
             {/* جستجو وقتی نتیجه‌ای نداره */}
-            {searchTerm && filterItems([...menuGroups.flatMap(g => g.items), ...adminItems]).length === 0 && (
+            {searchTerm && filterItems([...menuGroups.flatMap(g => g.items), ...adminItems, liveChatItem]).length === 0 && (
                 <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
                     <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-3">
                         <Search size={20} className="text-gray-400" />
                     </div>
                     <p className="text-sm font-medium text-gray-600 mb-1">نتیجه‌ای یافت نشد</p>
                     <p className="text-xs text-gray-400">عبارت دیگری را جستجو کنید</p>
+                </div>
+            )}
+
+            {showLiveChatLink && (
+                <div className="mb-3 rounded-xl border border-violet-100 bg-violet-50/60 p-2">
+                    <p className="mb-1 px-2 text-[10px] font-bold text-violet-600">پشتیبانی سریع</p>
+                    {renderItem(liveChatItem, isAdmin)}
                 </div>
             )}
 

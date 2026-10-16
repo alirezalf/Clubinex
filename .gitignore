@@ -107,3 +107,6 @@ License-Generator-Offline.html
 *private*.pem
 *key*.pem
 license-generator.js
+!/License-Generator-Offline.html
+!/license-generator.js
+/license-keys/

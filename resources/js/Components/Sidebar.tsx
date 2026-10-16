@@ -16,11 +16,10 @@ interface SidebarProps {
     isOpen: boolean;
     setIsOpen: (open: boolean) => void;
     isCollapsed: boolean;
-    toggleCollapse: () => void;
     onOpenThemePanel?: () => void;
 }
 
-export default function Sidebar({ isOpen, setIsOpen, isCollapsed, toggleCollapse, onOpenThemePanel }: SidebarProps) {
+export default function Sidebar({ isOpen, setIsOpen, isCollapsed, onOpenThemePanel }: SidebarProps) {
     // @ts-ignore
     const { auth, site, badges, unreadNotificationsCount } = usePage<PageProps & { site: any, badges: { user: number, admin: number, rewards: number, registrations: number }, unreadNotificationsCount: number }>().props;
     const [searchTerm, setSearchTerm] = useState('');
@@ -53,8 +52,9 @@ export default function Sidebar({ isOpen, setIsOpen, isCollapsed, toggleCollapse
             <aside
                 className={clsx(
                     "fixed inset-y-0 right-0 z-[100] shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] flex flex-col h-screen border-l",
-                    isOpen ? "translate-x-0" : "translate-x-full lg:translate-x-0",
-                    isCollapsed ? "lg:w-[72px]" : "lg:w-[280px]",
+                    isOpen ? "translate-x-0 xl:translate-x-0" : "translate-x-full xl:translate-x-0",
+                    isCollapsed ? "xl:invisible xl:pointer-events-none" : "xl:visible xl:pointer-events-auto",
+                    isCollapsed && "xl:translate-x-full",
                     "w-[280px]"
                 )}
                 style={{
@@ -72,15 +72,13 @@ export default function Sidebar({ isOpen, setIsOpen, isCollapsed, toggleCollapse
 
                 <div className="relative z-10 flex flex-col h-full">
                     <SidebarHeader
-                        isCollapsed={isCollapsed}
-                        toggleCollapse={toggleCollapse}
                         siteName={site?.name}
                         siteLogo={site?.logo}
                         siteVersion={site?.version}
                     />
 
                     <SidebarProfile
-                        isCollapsed={isCollapsed}
+                        isCollapsed={false}
                         user={auth.user}
                     />
 
@@ -162,7 +160,7 @@ export default function Sidebar({ isOpen, setIsOpen, isCollapsed, toggleCollapse
                     )}
 
                     <SidebarMenu
-                        isCollapsed={isCollapsed}
+                        isCollapsed={false}
                         setIsOpen={setIsOpen}
                         menuGroups={menuGroups}
                         adminItems={allAdminItems}
@@ -171,7 +169,7 @@ export default function Sidebar({ isOpen, setIsOpen, isCollapsed, toggleCollapse
                     />
 
                     <SidebarFooter
-                        isCollapsed={isCollapsed}
+                        isCollapsed={false}
                         isAdmin={isAdmin}
                         onOpenThemePanel={onOpenThemePanel}
                     />

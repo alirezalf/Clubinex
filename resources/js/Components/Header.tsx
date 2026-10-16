@@ -2,6 +2,8 @@ import { Link, usePage } from '@inertiajs/react';
 import clsx from 'clsx';
 import {
     Menu,
+    PanelRightClose,
+    PanelRightOpen,
     Bell,
     Calendar,
     Home as HomeIcon,
@@ -20,6 +22,8 @@ import type { PageProps } from '@/types';
 interface HeaderProps {
     auth: any;
     toggleSidebar: () => void;
+    isSidebarCollapsed: boolean;
+    toggleSidebarVisibility: () => void;
     currentDate: string;
     unreadCount: number;
     isAdmin: boolean;
@@ -68,6 +72,8 @@ const HEADER_ANIMATIONS = `
 export default function Header({
     auth,
     toggleSidebar,
+    isSidebarCollapsed,
+    toggleSidebarVisibility,
     currentDate,
     unreadCount,
     isAdmin,
@@ -197,7 +203,7 @@ export default function Header({
                 {/* دکمه منو (موبایل) */}
                 <button
                     onClick={toggleSidebar}
-                    className={clsx(iconButtonClass, 'lg:hidden')}
+                    className={clsx(iconButtonClass, 'xl:hidden')}
                     style={{
                         backgroundColor: 'var(--header-hover)',
                         color: 'var(--header-text)',
@@ -207,6 +213,21 @@ export default function Header({
                     <Menu size={22} />
                     {/* حلقه نبض روی hover */}
                     <span className="absolute inset-0 rounded-xl opacity-0 ring-2 ring-amber-500/30 transition-opacity duration-300 group-hover:opacity-100" />
+                </button>
+
+                <button
+                    type="button"
+                    onClick={toggleSidebarVisibility}
+                    aria-label={isSidebarCollapsed ? 'نمایش نوار کناری' : 'پنهان‌کردن نوار کناری'}
+                    aria-pressed={!isSidebarCollapsed}
+                    className={clsx(iconButtonClass, 'hidden xl:inline-flex')}
+                    style={{
+                        backgroundColor: 'var(--header-hover)',
+                        color: 'var(--header-text)',
+                    }}
+                    title={isSidebarCollapsed ? 'نمایش نوار کناری' : 'پنهان‌کردن نوار کناری'}
+                >
+                    {isSidebarCollapsed ? <PanelRightOpen size={20} /> : <PanelRightClose size={20} />}
                 </button>
 
                 {/* لینک خانه */}

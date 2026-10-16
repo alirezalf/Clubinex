@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import clsx from 'clsx';
 import { Copy, ShieldCheck, ShieldAlert, KeyRound, Cpu, Calendar, User } from 'lucide-react';
 import React from 'react';
+import { showToast } from '@/Utils/toast';
 
 function ToggleIndicator({ label, description, checked, onChange, disabled }: any) {
     return (
@@ -40,9 +41,13 @@ interface LicenseSettingsProps {
 export default function LicenseSettings({ data, setData }: LicenseSettingsProps) {
     const { machine_id, license_info } = usePage<any>().props;
 
-    const copyMachineId = () => {
-        navigator.clipboard.writeText(machine_id || '');
-        alert('شناسه سیستم کپی شد');
+    const copyMachineId = async () => {
+        try {
+            await navigator.clipboard.writeText(machine_id || '');
+            showToast('شناسه سیستم کپی شد.', 'success');
+        } catch {
+            showToast('کپی شناسه سیستم انجام نشد.', 'error');
+        }
     };
 
     const isLicenseValid = license_info?.isValid;
@@ -223,6 +228,26 @@ export default function LicenseSettings({ data, setData }: LicenseSettingsProps)
                             checked={getModuleState('enable_reports')}
                             onChange={(val: boolean) => setData('enable_reports', val ? '1' : '0')}
                             disabled={!!data.license_key && !isLicenseValid}
+                        />
+                    </div>
+
+                    <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                        <ToggleIndicator
+                            label="ماژول گفت‌وگوی زنده"
+                            description="گفت‌وگوی زندهٔ کاربران و مهمانان با کارشناسان پشتیبانی، همراه با ارسال فایل و سابقهٔ گفتگو"
+                            checked={getModuleState('enable_live_chat')}
+                            onChange={(val: boolean) => setData('enable_live_chat', val ? '1' : '0')}
+                            disabled={!!data.license_key && !isLicenseValid}
+                        />
+                    </div>
+
+                    <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                        <ToggleIndicator
+                            label="ماژول دپارتمان‌های گفت‌وگوی زنده"
+                            description="تعریف گروه‌هایی مانند پشتیبانی فنی و فروش، عضویت کارشناسان و ارجاع گفتگو به هر دپارتمان؛ نیازمند فعال‌بودن ماژول گفت‌وگوی زنده است."
+                            checked={getModuleState('enable_live_chat_departments')}
+                            onChange={(val: boolean) => setData('enable_live_chat_departments', val ? '1' : '0')}
+                            disabled={(!!data.license_key && !isLicenseValid) || !getModuleState('enable_live_chat')}
                         />
                     </div>
                 </div>

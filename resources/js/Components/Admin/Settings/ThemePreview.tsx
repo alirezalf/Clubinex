@@ -1,143 +1,160 @@
 import React from 'react';
+import { generateColorShades, getContrastColor } from '@/Utils/ThemeUtils';
 
-export default function ThemePreview({ settings }: { settings: any }) {
-    // Generate derived colors for preview
+interface ThemePreviewSettings {
+    primary_color?: string;
+    sidebar_bg?: string;
+    sidebar_text?: string;
+    sidebar_hover_bg?: string;
+    sidebar_hover_text?: string;
+    header_bg?: string;
+    sidebar_texture?: string;
+    radius_size?: string;
+    card_style?: string;
+    card_shadow?: string;
+    card_opacity?: string;
+}
+
+export default function ThemePreview({ settings }: { settings: ThemePreviewSettings }) {
     const primary = settings.primary_color || '#0284c7';
-    // Create a very light version of primary for preview using simple opacity
-    // We bind directly to the hex value provided by the settings object
-
-    // Helper to add alpha to hex
-    const addAlpha = (hex: string, alpha: number) => {
-        const _hex = hex.replace('#', '');
-        if (_hex.length === 6) {
-            const r = parseInt(_hex.substring(0, 2), 16);
-            const g = parseInt(_hex.substring(2, 4), 16);
-            const b = parseInt(_hex.substring(4, 6), 16);
-            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-        }
-        return hex;
+    const sidebarBg = settings.sidebar_bg || '#ffffff';
+    const sidebarText = settings.sidebar_text || '#1f2937';
+    const headerBg = settings.header_bg || '#ffffff';
+    const shades = generateColorShades(primary);
+    const textColor = settings.card_style === 'dark' ? '#f3f4f6' : '#1f2937';
+    const mutedText = settings.card_style === 'dark' ? '#9ca3af' : '#6b7280';
+    const opacity = settings.card_opacity || '1';
+    const cardBackground = settings.card_style === 'dark'
+        ? `rgba(31,41,55,${opacity})`
+        : settings.card_style === 'flat'
+            ? `rgba(249,250,251,${opacity})`
+            : `rgba(255,255,255,${opacity})`;
+    const cardShadow = {
+        none: 'none',
+        sm: '0 1px 2px rgba(0,0,0,0.06)',
+        md: '0 4px 8px rgba(0,0,0,0.1)',
+        lg: '0 8px 18px rgba(0,0,0,0.14)',
+        xl: '0 12px 26px rgba(0,0,0,0.18)',
+    }[settings.card_shadow || 'sm'] || '0 1px 2px rgba(0,0,0,0.06)';
+    const cardStyle: React.CSSProperties = {
+        backgroundColor: cardBackground,
+        borderRadius: settings.radius_size || '0.75rem',
+        border: settings.card_style === 'flat' ? '1px dashed #d1d5db' : '1px solid rgba(148,163,184,0.18)',
+        boxShadow: settings.card_style === 'flat' ? 'none' : cardShadow,
+        backdropFilter: settings.card_style === 'glass' ? 'blur(14px)' : undefined,
+        color: textColor,
     };
-
-    const primary50 = addAlpha(primary, 0.1);
-
-    // Inline styles for the preview container
-    // We use the direct props to ensure reactivity
-    const style = {
-        '--preview-primary': primary,
-        '--preview-primary-50': primary50,
-        '--preview-sidebar-bg': settings.sidebar_bg,
-        '--preview-sidebar-text': settings.sidebar_text,
-        '--preview-header-bg': settings.header_bg,
-        '--preview-radius': settings.radius_size,
-        '--preview-texture': settings.sidebar_texture,
-    } as React.CSSProperties;
-
-    // Card Style Logic for Preview
-    const getCardClass = () => {
-        switch (settings.card_style) {
-            case 'glass': return 'bg-white/60 backdrop-blur-sm border border-white/40 shadow-sm';
-            case 'flat': return 'bg-gray-100 border border-gray-200 shadow-none';
-            case 'dark': return 'bg-gray-800 border border-gray-700 text-white shadow-md';
-            default: return 'bg-white border border-gray-100 shadow-sm';
-        }
+    const headerText = getContrastColor(headerBg);
+    const texture = settings.sidebar_texture || 'none';
+    const textureStyles: Record<string, React.CSSProperties> = {
+        dots: { backgroundImage: 'radial-gradient(currentColor 1px, transparent 1px)', backgroundSize: '20px 20px' },
+        lines: { backgroundImage: 'repeating-linear-gradient(45deg, currentColor 0, currentColor 1px, transparent 0, transparent 50%)', backgroundSize: '10px 10px' },
+        grid: {
+            backgroundImage: 'linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px)',
+            backgroundSize: '20px 20px',
+        },
+        hex: {
+            backgroundImage: 'linear-gradient(30deg, currentColor 12%, transparent 12.5%, transparent 87%, currentColor 87.5%, currentColor), linear-gradient(150deg, currentColor 12%, transparent 12.5%, transparent 87%, currentColor 87.5%, currentColor), linear-gradient(30deg, currentColor 12%, transparent 12.5%, transparent 87%, currentColor 87.5%, currentColor)',
+            backgroundPosition: '0 0, 0 0, 12px 21px',
+            backgroundSize: '24px 42px',
+        },
+        waves: {
+            backgroundImage: 'radial-gradient(circle at 100% 50%, transparent 20%, currentColor 21%, currentColor 34%, transparent 35%, transparent), radial-gradient(circle at 0% 50%, transparent 20%, currentColor 21%, currentColor 34%, transparent 35%, transparent)',
+            backgroundSize: '30px 100px',
+        },
+        sea: { backgroundImage: "url('/images/backgrounds/photo-1507525428034-b723cf961d3e-2.jpg')", backgroundPosition: 'center', backgroundSize: 'cover' },
+        sunset: { backgroundImage: "url('/images/backgrounds/photo-1472120435266-53107fd0c44a-2.jpg')", backgroundPosition: 'center', backgroundSize: 'cover' },
+        space: { backgroundImage: "url('/images/backgrounds/photo-1451187580459-43490279c0fa-2.jpg')", backgroundPosition: 'center', backgroundSize: 'cover' },
+        forest: { backgroundImage: "url('/images/backgrounds/photo-1542273917363-3b1817f69a2d-2.jpg')", backgroundPosition: 'center', backgroundSize: 'cover' },
     };
-    const cardClass = getCardClass();
+    const imageTexture = ['sea', 'sunset', 'space', 'forest'].includes(texture);
 
     return (
-        <div className="w-full h-full bg-gray-50 overflow-hidden flex text-right font-sans text-[10px]" style={style} dir="rtl">
-
-            {/* Preview Sidebar */}
-            <div
-                className="w-1/4 h-full flex flex-col border-l border-black/5 transition-colors duration-300 relative"
-                style={{ backgroundColor: 'var(--preview-sidebar-bg)', color: 'var(--preview-sidebar-text)' }}
-            >
-                {/* Texture Layer */}
-                <div className={`absolute inset-0 opacity-10 pointer-events-none sidebar-texture-${settings.sidebar_texture}`}></div>
-
-                {/* Brand */}
-                <div className="h-10 flex items-center px-3 gap-2 border-b border-black/5 relative z-10">
-                    <div className="w-5 h-5 rounded flex items-center justify-center text-white font-bold text-[8px]" style={{ backgroundColor: 'var(--preview-primary)' }}>
-                        C
-                    </div>
-                    <span className="font-bold opacity-90">Clubinex</span>
-                </div>
-
-                {/* Menu Items */}
-                <div className="p-2 space-y-1 relative z-10">
-                    {[1, 2, 3, 4].map(i => (
-                        <div key={i} className={`flex items-center gap-2 p-1.5 rounded ${i === 1 ? 'bg-[var(--preview-primary-50)]' : 'opacity-70'}`} style={{ borderRadius: 'var(--preview-radius)' }}>
-                            <div className="w-3 h-3 rounded bg-current opacity-30" style={{ color: i === 1 ? 'var(--preview-primary)' : 'inherit' }}></div>
-                            <div className="h-1.5 w-12 bg-current opacity-40 rounded-full" style={{ color: i === 1 ? 'var(--preview-primary)' : 'inherit' }}></div>
-                        </div>
-                    ))}
-                </div>
+        <section className="overflow-hidden rounded-2xl border border-gray-200 shadow-sm" aria-label="پیش‌نمایش زندهٔ تم">
+            <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-3">
+                <h4 className="text-sm font-bold text-gray-700">پیش‌نمایش زندهٔ ظاهر سامانه</h4>
+                <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-gray-500">نمونهٔ نمای مدیریتی</span>
             </div>
-
-            {/* Preview Main Content */}
-            <div className="flex-1 flex flex-col h-full overflow-hidden">
-                {/* Preview Header */}
-                <div
-                    className="h-10 border-b border-gray-200/50 flex items-center justify-between px-3 backdrop-blur-sm transition-colors duration-300"
-                    style={{ backgroundColor: 'var(--preview-header-bg)' }}
+            <div
+                className="flex h-[300px] overflow-hidden text-right font-sans text-[10px]"
+                style={{
+                    backgroundImage: shades['--body-bg-gradient'],
+                    borderRadius: settings.radius_size || '0.75rem',
+                }}
+                dir="rtl"
+            >
+                <aside
+                    className="relative flex w-[24%] shrink-0 flex-col border-l border-black/5"
+                    style={{ backgroundColor: sidebarBg, color: sidebarText }}
                 >
-                    <div className="h-1.5 w-16 bg-gray-200 rounded-full"></div>
-                    <div className="flex gap-1.5">
-                        <div className="w-5 h-5 rounded-full bg-gray-200"></div>
-                        <div className="w-5 h-5 rounded-full bg-gray-200"></div>
+                    <div
+                        className="pointer-events-none absolute inset-0"
+                        style={{ ...textureStyles[texture], opacity: imageTexture ? 0.15 : 0.03 }}
+                    />
+                    <div className="relative flex h-12 items-center gap-2 border-b border-current/10 px-3">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-lg text-[9px] font-black text-white" style={{ backgroundColor: primary }}>C</span>
+                        <span className="font-bold">Clubinex</span>
                     </div>
-                </div>
-
-                {/* Preview Content Body */}
-                <div className="p-3 space-y-3 overflow-y-auto">
-                    {/* Stats Cards */}
-                    <div className="grid grid-cols-2 gap-2">
-                        <div className={`p-2 rounded ${cardClass}`} style={{ borderRadius: 'var(--preview-radius)' }}>
-                            <div className="w-6 h-6 rounded mb-1" style={{ backgroundColor: primary50, color: 'var(--preview-primary)' }}></div>
-                            <div className="h-1 w-8 bg-gray-200 rounded-full mb-1"></div>
-                            <div className="h-2 w-4 bg-gray-800 rounded-full"></div>
+                    <div className="relative space-y-1.5 p-2">
+                        <div className="flex items-center gap-2 rounded-lg px-2 py-2 font-semibold" style={{ backgroundColor: settings.sidebar_hover_bg || `${primary}18`, color: settings.sidebar_hover_text || primary }}>
+                            <span className="h-2 w-2 rounded-sm bg-current opacity-70" />
+                            داشبورد
                         </div>
-                        <div className={`p-2 rounded ${cardClass}`} style={{ borderRadius: 'var(--preview-radius)' }}>
-                            <div className="w-6 h-6 rounded bg-green-50 mb-1"></div>
-                            <div className="h-1 w-8 bg-gray-200 rounded-full mb-1"></div>
-                            <div className="h-2 w-4 bg-gray-800 rounded-full"></div>
-                        </div>
+                        {['کاربران', 'گزارش‌ها', 'تنظیمات'].map(label => (
+                            <div key={label} className="flex items-center gap-2 rounded-lg px-2 py-2 opacity-60">
+                                <span className="h-2 w-2 rounded-sm bg-current opacity-50" />
+                                {label}
+                            </div>
+                        ))}
                     </div>
+                </aside>
 
-                    {/* Main Card */}
-                    <div className={`p-3 rounded ${cardClass}`} style={{ borderRadius: 'var(--preview-radius)' }}>
-                        <div className="flex justify-between items-center mb-2">
-                            <div className="h-2 w-20 bg-gray-200 rounded-full"></div>
-                            <div className="h-4 w-10 rounded opacity-20" style={{ backgroundColor: 'var(--preview-primary)' }}></div>
+                <div className="flex min-w-0 flex-1 flex-col">
+                    <header className="flex h-12 items-center justify-between border-b border-black/5 px-4" style={{ backgroundColor: headerBg, color: headerText }}>
+                        <span className="h-2 w-24 rounded-full bg-current opacity-20" />
+                        <span className="flex items-center gap-2">
+                            <span className="h-5 w-5 rounded-full bg-current opacity-10" />
+                            <span className="h-2 w-10 rounded-full bg-current opacity-25" />
+                        </span>
+                    </header>
+
+                    <main className="min-h-0 flex-1 space-y-3 overflow-hidden p-4">
+                        <div className="flex items-center justify-between">
+                            <span className="font-bold" style={{ color: textColor }}>نمای کلی سامانه</span>
+                            <span className="rounded-lg px-3 py-1.5 font-bold text-white" style={{ backgroundColor: primary }}>گزارش جدید</span>
                         </div>
-                        <div className="space-y-1.5">
-                            {[1, 2, 3].map(i => (
-                                <div key={i} className="flex items-center justify-between p-1 hover:bg-gray-50 rounded">
-                                    <div className="flex items-center gap-1.5">
-                                        <div className="w-5 h-5 rounded-full bg-gray-100"></div>
-                                        <div className="space-y-0.5">
-                                            <div className="h-1.5 w-12 bg-gray-200 rounded-full"></div>
-                                            <div className="h-1 w-8 bg-gray-100 rounded-full"></div>
-                                        </div>
-                                    </div>
-                                    <div className="h-1 w-4 bg-gray-200 rounded-full"></div>
+
+                        <div className="grid grid-cols-3 gap-2">
+                            {['کاربران', 'امتیازها', 'درخواست‌ها'].map((label, index) => (
+                                <div key={label} className="flex items-center gap-2 p-2" style={cardStyle}>
+                                    <span className="h-6 w-6 shrink-0 rounded-lg" style={{ backgroundColor: index === 0 ? shades['--color-primary-100'] : `${primary}20` }} />
+                                    <span className="min-w-0">
+                                        <span className="block truncate font-semibold" style={{ color: textColor }}>{label}</span>
+                                        <span className="mt-1 block h-1 w-7 rounded-full" style={{ backgroundColor: mutedText, opacity: 0.35 }} />
+                                    </span>
                                 </div>
                             ))}
                         </div>
-                    </div>
+
+                        <div className="space-y-2 p-3" style={cardStyle}>
+                            <div className="flex items-center justify-between">
+                                <span className="font-bold" style={{ color: textColor }}>فعالیت‌های اخیر</span>
+                                <span className="h-2 w-8 rounded-full" style={{ backgroundColor: primary, opacity: 0.5 }} />
+                            </div>
+                            {[0, 1, 2].map(row => (
+                                <div key={row} className="flex items-center gap-2 border-t border-current/5 pt-2">
+                                    <span className="h-5 w-5 rounded-full" style={{ backgroundColor: `${primary}20` }} />
+                                    <span className="flex-1 space-y-1">
+                                        <span className="block h-1.5 w-1/3 rounded-full" style={{ backgroundColor: mutedText, opacity: 0.5 }} />
+                                        <span className="block h-1 w-1/5 rounded-full" style={{ backgroundColor: mutedText, opacity: 0.25 }} />
+                                    </span>
+                                    <span className="h-1 w-6 rounded-full" style={{ backgroundColor: mutedText, opacity: 0.3 }} />
+                                </div>
+                            ))}
+                        </div>
+                    </main>
                 </div>
             </div>
-
-            {/* CSS for Preview Textures (Injected locally for preview) */}
-            <style>{`
-                .sidebar-texture-dots { background-image: radial-gradient(currentColor 1px, transparent 1px); background-size: 8px 8px; }
-                .sidebar-texture-lines { background-image: repeating-linear-gradient(45deg, currentColor 0, currentColor 1px, transparent 0, transparent 50%); background-size: 6px 6px; }
-                .sidebar-texture-grid { background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px); background-size: 10px 10px; }
-                .sidebar-texture-hex { background-image: url("data:image/svg+xml,%3Csvg width='12' height='20' viewBox='0 0 24 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 40c5.523 0 10-4.477 10-10V10c0-5.523-4.477-10-10-10s-10 4.477-10 10v20c0 5.523 4.477 10 10 10z' fill='currentColor' fill-opacity='1' fill-rule='evenodd'/%3E%3C/svg%3E"); background-size: 12px 20px; }
-                .sidebar-texture-sea { background-image: url('/images/backgrounds/photo-1507525428034-b723cf961d3e.jpg'); background-size: cover; opacity: 0.3; }
-                .sidebar-texture-sunset { background-image: url('/images/backgrounds/photo-1472120435266-53107fd0c44a.jpg'); background-size: cover; opacity: 0.3; }
-                .sidebar-texture-space { background-image: url('/images/backgrounds/photo-1451187580459-43490279c0fa.jpg'); background-size: cover; opacity: 0.3; }
-                .sidebar-texture-forest { background-image: url('/images/backgrounds/photo-1542273917363-3b1817f69a2d.jpg'); background-size: cover; opacity: 0.3; }
-            `}</style>
-        </div>
+        </section>
     );
 }

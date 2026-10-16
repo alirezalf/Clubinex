@@ -368,6 +368,8 @@ class SystemSetting extends Model
                 'enable_surveys' => true,
                 'enable_tickets' => true,
                 'enable_reports' => true,
+                'enable_live_chat' => true,
+                'enable_live_chat_departments' => true,
             ],
         ];
     }

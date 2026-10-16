@@ -10,7 +10,9 @@ interface Ticket {
     status_farsi: string;
     priority: string;
     department: string;
-    user: { id: number; first_name: string; last_name: string; mobile: string };
+    user: { id: number; first_name: string; last_name: string; mobile: string } | null;
+    requester_name: string | null;
+    requester_email: string | null;
     created_at_jalali: string;
 }
 
@@ -45,10 +47,19 @@ export default function TicketsTable({ tickets }: Props) {
                                         <User size={20} />
                                     </div>
                                     <div className="flex flex-col">
-                                        <Link href={route('admin.users', {search: ticket.user.mobile})} className="font-black text-gray-800 hover:text-primary-600 transition-colors">
-                                            {ticket.user.first_name} {ticket.user.last_name}
-                                        </Link>
-                                        <span className="text-[10px] text-gray-400 font-mono tracking-tighter">{ticket.user.mobile}</span>
+                                        {ticket.user ? (
+                                            <>
+                                                <Link href={route('admin.users', {search: ticket.user.mobile})} className="font-black text-gray-800 hover:text-primary-600 transition-colors">
+                                                    {ticket.user.first_name} {ticket.user.last_name}
+                                                </Link>
+                                                <span className="text-[10px] text-gray-400 font-mono tracking-tighter">{ticket.user.mobile}</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <span className="font-black text-gray-800">{ticket.requester_name || 'مهمان'}</span>
+                                                <span className="text-[10px] text-gray-400 font-mono tracking-tighter">{ticket.requester_email || 'بدون ایمیل'}</span>
+                                            </>
+                                        )}
                                     </div>
                                 </div>
                             </td>

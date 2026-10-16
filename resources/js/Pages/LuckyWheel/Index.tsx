@@ -5,6 +5,7 @@ import DashboardLayout from '@/Layouts/DashboardLayout';
 import type { PageProps } from '@/types';
 import { http as axios } from '@/Utils/http';
 import WheelSpinner from './Partials/WheelSpinner';
+import { showToast } from '@/Utils/toast';
 
 interface Prize {
     id: number;
@@ -118,7 +119,7 @@ export default function LuckyWheelIndex({ wheel, userPoints: initialPoints, spin
             setSpinning(false);
             // Revert optimistic update on error
             router.reload({ only: ['auth'] });
-            alert(error.response?.data?.message || 'خطا در ارتباط با سرور');
+            showToast(error.response?.data?.message || 'خطا در ارتباط با سرور');
         }
     };
 

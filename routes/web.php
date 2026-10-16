@@ -173,6 +173,7 @@ Route::get('/seed-help', function() {
 });
 
 require __DIR__ . '/auth.php';
+require __DIR__ . '/live-chat.php';
 
 // 2. User Panel (Dashboard, Profile, Features)
 require __DIR__ . '/panel.php';

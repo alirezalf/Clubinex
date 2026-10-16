@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { Upload, FileText, X, Image as ImageIcon } from 'lucide-react';
 import React, { useRef, useState, useEffect } from 'react';
+import { showToast } from '@/Utils/toast';
 
 interface Props {
     label?: string;
@@ -190,7 +191,7 @@ export default function FormFile({ label, error, onChange, accept = "image/*", p
                         <button
                             onClick={() => {
                                 const newName = currentFileName.replace(/\s+/g, '_');
-                                alert(`پیشنهاد: "${newName}"\nلطفاً فایل را با این نام دوباره آپلود کنید.`);
+                                showToast(`پیشنهاد: "${newName}" — لطفاً فایل را با این نام دوباره بارگذاری کنید.`, 'info');
                             }}
                             className="text-blue-600 hover:underline mr-1"
                         >

@@ -8,6 +8,7 @@ import Breadcrumbs from '@/Components/Breadcrumbs';
 import ToastContainer from '@/Components/Dashboard/ToastContainer';
 import Header from '@/Components/Header';
 import Sidebar from '@/Components/Sidebar';
+import QuickAccessBar from '@/Components/QuickAccessBar';
 import type { ThemeSettings } from '@/Hooks/useThemeSystem';
 import { useThemeSystem } from '@/Hooks/useThemeSystem';
 import type { PageProps } from '@/types';
@@ -22,8 +23,8 @@ interface DashboardLayoutProps {
 
 export default function DashboardLayout({ children, breadcrumbs }: DashboardLayoutProps) {
     // دریافت pageSlider از پراپ‌های سراسری
-    const { auth, themeSettings, flash, unreadNotificationsCount, pageSlider } =
-        usePage<PageProps<{ themeSettings?: ThemeSettings, unreadNotificationsCount: number, pageSlider?: any }>>().props;
+    const { auth, themeSettings, unreadNotificationsCount, pageSlider, quickAccessItems, modules } =
+        usePage<PageProps<{ themeSettings?: ThemeSettings, unreadNotificationsCount: number, pageSlider?: any, quickAccessItems?: string[], modules?: Record<string, boolean | string> }>>().props;
 
     // Apply Theme Globally
     useThemeSystem(themeSettings);
@@ -123,27 +124,35 @@ export default function DashboardLayout({ children, breadcrumbs }: DashboardLayo
                 isOpen={isSidebarOpen}
                 setIsOpen={setIsSidebarOpen}
                 isCollapsed={isSidebarCollapsed}
-                toggleCollapse={() => {
-                    const newVal = !isSidebarCollapsed;
-                    setIsSidebarCollapsed(newVal);
-                    if (typeof window !== 'undefined') {
-                        sessionStorage.setItem('sidebarCollapsed', JSON.stringify(newVal));
-                    }
-                }}
                 onOpenThemePanel={() => setIsThemePanelOpen(true)}
             />
 
             <div className={clsx(
                 'flex min-h-screen flex-col transition-all duration-300',
-                isSidebarCollapsed ? 'lg:mr-[72px]' : 'lg:mr-[260px]',
+                isSidebarCollapsed ? 'xl:mr-0' : 'xl:mr-[280px]',
             )}>
                 <Header
                     auth={auth}
                     toggleSidebar={() => setIsSidebarOpen(true)}
+                    isSidebarCollapsed={isSidebarCollapsed}
+                    toggleSidebarVisibility={() => {
+                        const newVal = !isSidebarCollapsed;
+                        setIsSidebarCollapsed(newVal);
+                        setIsSidebarOpen(false);
+                        if (typeof window !== 'undefined') {
+                            sessionStorage.setItem('sidebarCollapsed', JSON.stringify(newVal));
+                        }
+                    }}
                     currentDate={currentDate}
                     unreadCount={unreadNotificationsCount}
                     isAdmin={auth.user?.roles?.includes('super-admin') || auth.user?.roles?.includes('admin')}
                     onToggleThemePanel={() => setIsThemePanelOpen(true)}
+                />
+                <QuickAccessBar
+                    items={quickAccessItems || []}
+                    isAdmin={auth.user?.roles?.includes('super-admin') || auth.user?.roles?.includes('admin')}
+                    modules={modules}
+                    permissions={auth.user?.permissions || []}
                 />
 
                 <main className="flex-1 p-4 lg:p-8">
@@ -163,7 +172,7 @@ export default function DashboardLayout({ children, breadcrumbs }: DashboardLayo
                 </main>
             </div>
 
-            <ToastContainer flash={flash} />
+            <ToastContainer />
         </div>
     );
 }

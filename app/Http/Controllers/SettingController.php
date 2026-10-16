@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\SystemSetting;
 use App\Models\NotificationTemplate;
 use App\Models\EmailTheme;
-use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Storage;
@@ -102,26 +101,4 @@ class SettingController extends Controller
         return back()->with('message', 'تم ایمیل حذف شد.');
     }
 
-    public function logs(Request $request)
-    {
-        $query = ActivityLog::with('user');
-
-        if ($request->search) {
-            $query->where(function($q) use ($request) {
-                $q->where('description', 'like', "%{$request->search}%")
-                  ->orWhere('action', 'like', "%{$request->search}%")
-                  ->orWhereHas('user', function($q2) use ($request) {
-                      $q2->where('first_name', 'like', "%{$request->search}%")
-                         ->orWhere('last_name', 'like', "%{$request->search}%");
-                  });
-            });
-        }
-
-        $logs = $query->latest()->paginate(20)->withQueryString();
-
-        return Inertia::render('Admin/Logs', [
-            'logs' => $logs,
-            'filters' => $request->only(['search'])
-        ]);
-    }
 }

@@ -7,6 +7,7 @@ use App\Models\Agent;
 use App\Models\PointTransaction;
 use App\Models\PointRule;
 use App\Models\ActivityLog;
+use App\Http\Requests\UpdateUserThemeRequest;
 use App\Http\Requests\ProfileUpdateRequest; // Import Request
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -151,10 +152,10 @@ class ProfileController extends Controller
         return back()->with('message', 'رمز عبور با موفقیت تغییر کرد.');
     }
 
-    public function updateTheme(Request $request)
+    public function updateTheme(UpdateUserThemeRequest $request)
     {
         $user = auth()->user();
-        $this->themeService->updateUserTheme($user, $request->all());
+        $this->themeService->updateUserTheme($user, $request->validated());
 
         return back()->with('message', 'تنظیمات ظاهری شما شخصی‌سازی شد.');
     }

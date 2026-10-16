@@ -101,6 +101,16 @@ class User extends Authenticatable
         return $this->hasMany(Ticket::class, 'assigned_to');
     }
 
+    public function assignedLiveChatConversations()
+    {
+        return $this->hasMany(LiveChatConversation::class, 'assigned_to');
+    }
+
+    public function liveChatDepartments()
+    {
+        return $this->belongsToMany(LiveChatDepartment::class, 'live_chat_department_user', 'user_id', 'department_id');
+    }
+
     protected static function boot()
     {
         parent::boot();

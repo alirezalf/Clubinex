@@ -39,7 +39,6 @@ return new class extends Migration
             $table->foreignId('wallet_id')->constrained()->cascadeOnDelete();
             $table->foreignId('wallet_transaction_id')
                 ->nullable()
-                ->after('wallet_id')
                 ->constrained('wallet_transactions')
                 ->nullOnDelete();
             $table->decimal('amount', 15, 2);

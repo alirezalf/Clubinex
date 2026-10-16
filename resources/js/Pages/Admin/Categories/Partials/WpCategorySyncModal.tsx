@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import { X, RefreshCw, Loader2, StopCircle, ArrowLeft } from 'lucide-react';
 import React, { useState, useRef, useEffect } from 'react';
 import { http as axios } from '@/Utils/http';
+import { showToast } from '@/Utils/toast';
 
 export default function WpCategorySyncModal({ isOpen, onClose }: any) {
     // Hooks must run unconditionally — early return happens below, after hooks.
@@ -38,7 +39,7 @@ export default function WpCategorySyncModal({ isOpen, onClose }: any) {
                 const res = await axios.post(route('admin.categories.wp_schema'));
                 setWpFields(res.data.keys);
             } catch (err) {
-                alert('خطا در اتصال به وردپرس.');
+                showToast('خطا در اتصال به وردپرس.');
                 onClose();
             } finally {
                 setLoadingWpSchema(false);
@@ -51,7 +52,7 @@ export default function WpCategorySyncModal({ isOpen, onClose }: any) {
 
     const startSyncProcess = async () => {
         if (!mapping.title || !mapping.wp_id) {
-            alert('انتخاب فیلد عنوان و شناسه وردپرس الزامی است.');
+            showToast('انتخاب فیلد عنوان و شناسه وردپرس الزامی است.', 'warning');
             return;
         }
 
@@ -88,7 +89,7 @@ export default function WpCategorySyncModal({ isOpen, onClose }: any) {
                     finished = resData.finished;
                     page = resData.next_page;
                 } else {
-                    alert('خطا در همگام‌سازی: ' + resData.message);
+                    showToast('خطا در همگام‌سازی: ' + resData.message);
                     finished = true;
                 }
             }
@@ -96,14 +97,14 @@ export default function WpCategorySyncModal({ isOpen, onClose }: any) {
             if (!stopSyncRef.current) {
                 setSyncProgress(100);
                 setTimeout(() => {
-                    alert('عملیات با موفقیت پایان یافت.');
+                    showToast('همگام‌سازی با موفقیت پایان یافت.', 'success');
                     router.reload(); 
                     onClose();
                 }, 500);
             }
 
         } catch (error: any) {
-            alert('خطا در ارتباط با سرور: ' + (error.response?.data?.message || error.message));
+            showToast('خطا در ارتباط با سرور: ' + (error.response?.data?.message || error.message));
         } finally {
             setIsSyncing(false);
         }

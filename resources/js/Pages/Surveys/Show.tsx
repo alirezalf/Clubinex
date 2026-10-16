@@ -3,6 +3,7 @@ import { CheckCircle, Clock, FileText, Hash, Award, AlertTriangle } from 'lucide
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '@/Layouts/DashboardLayout';
 import type { PageProps } from '@/types';
+import { showToast } from '@/Utils/toast';
 
 interface Question {
     id: number;
@@ -82,7 +83,7 @@ export default function SurveyShow({ survey }: SurveyProps) {
         if (e && timeLeft !== 0 && timeLeft !== null) {
             const missingRequired = survey.questions.some(q => q.is_required && answers[q.id] === undefined);
             if (missingRequired) {
-                alert('لطفاً به تمام سوالات اجباری پاسخ دهید.');
+                showToast('لطفاً به تمام سوال‌های اجباری پاسخ دهید.', 'warning');
                 setProcessing(false);
                 return;
             }

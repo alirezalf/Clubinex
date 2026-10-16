@@ -21,5 +21,9 @@ abstract class TestCase extends BaseTestCase
         putenv('APP_ENV=testing');
 
         parent::refreshApplication();
+        $this->app->detectEnvironment(fn () => 'testing');
+        // Cached local config must not direct RefreshDatabase tests to MySQL.
+        $this->app['config']->set('database.default', 'sqlite');
+        $this->app['config']->set('database.connections.sqlite.database', ':memory:');
     }
 }

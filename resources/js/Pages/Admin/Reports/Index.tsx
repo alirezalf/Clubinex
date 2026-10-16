@@ -17,6 +17,7 @@ import ReportFilters from './Partials/ReportFilters';
 import SurveysTable from './Partials/SurveysTable';
 import TransactionsTable from './Partials/TransactionsTable';
 import UsersTable from './Partials/UsersTable';
+import { showToast } from '@/Utils/toast';
 
 interface Props extends PageProps {
     data: {
@@ -95,7 +96,7 @@ export default function AdminReports({ data, filters, currentTab }: Props) {
             setUserStatsModal({ show: true, data: response.data, loading: false });
         } catch (error) {
             console.error(error);
-            alert('خطا در دریافت اطلاعات');
+            showToast('خطا در دریافت اطلاعات');
             setUserStatsModal({ show: false, data: null, loading: false });
         }
     };

@@ -68,6 +68,13 @@
     background-color: rgba(255, 255, 255, var(--card-opacity, 1));
 }
 
+main :is(div, section, article, form).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) {
+    border-radius: var(--radius-xl);
+    background-color: rgba(255, 255, 255, var(--card-opacity, 1));
+    box-shadow: var(--card-shadow-val, 0 1px 2px 0 rgb(0 0 0 / 0.05));
+    transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
 /* Hover Effect */
 .card-base:hover {
     transform: translateY(-2px);
@@ -78,10 +85,20 @@
     @apply border border-gray-100;
 }
 
+[data-card-style="default"] main :is(div, section, article, form).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) {
+    border: 1px solid rgb(243 244 246);
+}
+
 [data-card-style="glass"] .card-base {
     @apply backdrop-blur-xl border border-white/50;
     background-color: rgba(255, 255, 255, var(--card-opacity, 0.6));
     box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+[data-card-style="glass"] main :is(div, section, article, form).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) {
+    border: 1px solid rgb(255 255 255 / 0.55);
+    background-color: rgba(255, 255, 255, var(--card-opacity, 0.6));
+    backdrop-filter: blur(18px);
 }
 
 [data-card-style="flat"] .card-base {
@@ -90,9 +107,21 @@
     background-color: rgba(249, 250, 251, var(--card-opacity, 1)); /* gray-50 */
 }
 
+[data-card-style="flat"] main :is(div, section, article, form).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) {
+    border: 2px dashed rgb(229 231 235);
+    background-color: rgba(249, 250, 251, var(--card-opacity, 1));
+    box-shadow: none !important;
+}
+
 [data-card-style="dark"] .card-base {
     @apply border border-gray-700 text-white;
     background-color: rgba(31, 41, 55, var(--card-opacity, 1)); /* gray-800 */
+}
+
+[data-card-style="dark"] main :is(div, section, article, form).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) {
+    border: 1px solid rgb(55 65 81);
+    background-color: rgba(31, 41, 55, var(--card-opacity, 1));
+    color: #f3f4f6;
 }
 
 /* Shadow Utilities based on CSS Variable */
@@ -101,6 +130,11 @@ body[data-card-shadow="sm"] .card-base { box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.0
 body[data-card-shadow="md"] .card-base { box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); }
 body[data-card-shadow="lg"] .card-base { box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
 body[data-card-shadow="xl"] .card-base { box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); }
+body[data-card-shadow="none"] main :is(div, section, article, form).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) { box-shadow: none; }
+body[data-card-shadow="sm"] main :is(div, section, article, form).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) { box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); }
+body[data-card-shadow="md"] main :is(div, section, article, form).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) { box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); }
+body[data-card-shadow="lg"] main :is(div, section, article, form).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) { box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
+body[data-card-shadow="xl"] main :is(div, section, article, form).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) { box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); }
 
 /* Text Colors for Dark Card Style */
 [data-card-style="dark"] .card-base h1,
@@ -150,6 +184,14 @@ body[data-card-shadow="xl"] .card-base { box-shadow: 0 20px 25px -5px rgb(0 0 0 
     @apply text-gray-300;
 }
 
+[data-card-style="dark"] main :is(div, section, article, form).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) :is(h1, h2, h3, h4, p, span, li, label, strong) {
+    color: #f3f4f6;
+}
+
+[data-card-style="dark"] main :is(div, section, article, form).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) :is(.text-gray-500, .text-gray-600, .text-gray-700, .text-gray-800, .text-gray-900) {
+    color: #d1d5db;
+}
+
 /* Hover states for cards */
 [data-card-style="dark"] .card-base:hover {
     @apply bg-gray-800 border-gray-700;
@@ -160,6 +202,12 @@ body[data-card-shadow="xl"] .card-base { box-shadow: 0 20px 25px -5px rgb(0 0 0 
 [data-card-style="dark"] .card-base select,
 [data-card-style="dark"] .card-base textarea {
     @apply bg-gray-800 border-gray-700 text-white placeholder-gray-500;
+}
+
+[data-card-style="dark"] main :is(div, section, article, form).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) :is(input, select, textarea) {
+    background-color: #1f2937;
+    border-color: #374151;
+    color: #f9fafb;
 }
 
 :root {

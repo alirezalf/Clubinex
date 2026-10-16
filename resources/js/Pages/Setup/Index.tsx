@@ -2,6 +2,7 @@ import { Head, useForm, usePage } from '@inertiajs/react';
 import clsx from 'clsx';
 import { Shield, Smartphone, Lock, AlertCircle, ArrowRight, Loader2, Mail, XCircle } from 'lucide-react';
 import React, { useState } from 'react';
+import ToastContainer from '@/Components/Dashboard/ToastContainer';
 
 export default function Setup() {
     const { data, setData, post, processing, errors } = useForm({
@@ -166,6 +167,7 @@ export default function Setup() {
             </div>
 
             <p className="fixed bottom-4 text-gray-400 text-xs font-mono">Powered by Clubinex Platform</p>
+            <ToastContainer />
         </div>
     );
 }

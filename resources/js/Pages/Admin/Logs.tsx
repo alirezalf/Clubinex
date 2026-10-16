@@ -8,22 +8,34 @@ import DashboardLayout from '@/Layouts/DashboardLayout';
 
 // لیست عملیات‌ها برای فیلتر
 const ACTION_GROUPS = [
-    { value: 'all', label: 'همه عملیات‌ها' },
     { value: 'user', label: 'مدیریت کاربران' },
-    { value: 'system', label: 'سیستمی' },
-    { value: 'product', label: 'محصولات' },
     { value: 'point', label: 'امتیازات' },
+    { value: 'survey', label: 'نظرسنجی‌ها' },
+    { value: 'club', label: 'باشگاه' },
+    { value: 'referral', label: 'معرفی و زیرمجموعه' },
+    { value: 'wheel', label: 'گردونه شانس' },
+    { value: 'system', label: 'سیستم' },
     { value: 'reward', label: 'جوایز' },
+    { value: 'product', label: 'محصولات' },
     { value: 'sms', label: 'پیامک' },
     { value: 'email', label: 'ایمیل' },
-    { value: 'club', label: 'باشگاه' },
+    { value: 'agent', label: 'نمایندگان' },
+    { value: 'ticket', label: 'تیکت‌ها' },
+];
+
+const SEVERITIES = [
+    { value: 'info', label: 'اطلاعات' },
+    { value: 'warning', label: 'هشدار' },
+    { value: 'error', label: 'خطا' },
+    { value: 'critical', label: 'بحرانی' },
 ];
 
 export default function AdminLogs({ logs, filters }: any) {
     const [search, setSearch] = useState(filters?.search || '');
     const [date, setDate] = useState(filters?.date || '');
-    const [hour, setHour] = useState(filters?.hour || '');
+    const [hour, setHour] = useState(filters?.hour ?? '');
     const [action, setAction] = useState(filters?.action || 'all');
+    const [severity, setSeverity] = useState(filters?.severity || 'all');
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
@@ -31,7 +43,8 @@ export default function AdminLogs({ logs, filters }: any) {
             search, 
             date, 
             hour: hour !== '' ? hour : null, 
-            action: action !== 'all' ? action : null 
+            action: action !== 'all' ? action : null,
+            severity: severity !== 'all' ? severity : null,
         }, { preserveState: true });
     };
 
@@ -40,20 +53,21 @@ export default function AdminLogs({ logs, filters }: any) {
         setDate('');
         setHour('');
         setAction('all');
+        setSeverity('all');
         router.get(route('admin.logs'));
     };
 
     return (
-        <DashboardLayout breadcrumbs={[{ label: 'لاگ‌های سیستم' }]}>
-            <Head title="لاگ‌های سیستم" />
+        <DashboardLayout breadcrumbs={[{ label: 'گزارش فعالیت‌های سامانه' }]}>
+            <Head title="گزارش فعالیت‌های سامانه" />
 
             <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6">
                 <div className="flex justify-between items-center mb-4">
                     <h2 className="font-bold text-lg text-gray-800 flex items-center gap-2">
                         <Activity size={20} className="text-primary-600" />
-                        فعالیت‌های سیستم
+                        گزارش فعالیت‌ها و رویدادهای حسابرسی
                     </h2>
-                    {(search || date || hour || action !== 'all') && (
+                    {(search || date || hour !== '' || action !== 'all' || severity !== 'all') && (
                         <button 
                             onClick={clearFilters}
                             className="text-xs text-red-500 flex items-center gap-1 hover:bg-red-50 px-2 py-1 rounded transition"
@@ -63,7 +77,7 @@ export default function AdminLogs({ logs, filters }: any) {
                     )}
                 </div>
 
-                <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+                <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
                     {/* Search Input */}
                     <div className="md:col-span-2 relative">
                         <label className="text-xs font-bold text-gray-500 mb-1 block">جستجو</label>
@@ -113,15 +127,30 @@ export default function AdminLogs({ logs, filters }: any) {
                             onChange={e => setAction(e.target.value)}
                             className="w-full py-2 px-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 text-sm bg-white"
                         >
+                            <option value="all">همهٔ گروه‌ها</option>
                             {ACTION_GROUPS.map(opt => (
                                 <option key={opt.value} value={opt.value}>{opt.label}</option>
                             ))}
                         </select>
                     </div>
 
+                    <div>
+                        <label className="text-xs font-bold text-gray-500 mb-1 block">سطح اهمیت</label>
+                        <select
+                            value={severity}
+                            onChange={e => setSeverity(e.target.value)}
+                            className="w-full py-2 px-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 text-sm bg-white"
+                        >
+                            <option value="all">همهٔ سطوح</option>
+                            {SEVERITIES.map(level => (
+                                <option key={level.value} value={level.value}>{level.label}</option>
+                            ))}
+                        </select>
+                    </div>
+
                     {/* Submit Button */}
-                    <div className="md:col-span-5 flex justify-end mt-2">
-                        <button className="bg-primary-600 text-white px-6 py-2 rounded-xl hover:bg-primary-700 transition flex items-center gap-2 shadow-lg shadow-primary-500/20">
+                    <div className="md:col-span-6 flex justify-end mt-2">
+                        <button type="submit" className="bg-primary-600 text-white px-6 py-2 rounded-xl hover:bg-primary-700 transition flex items-center gap-2 shadow-lg shadow-primary-500/20">
                             <Filter size={16} />
                             اعمال فیلتر
                         </button>
@@ -165,11 +194,20 @@ export default function AdminLogs({ logs, filters }: any) {
                                     <td className="px-6 py-4">
                                         <span className={clsx(
                                             "px-2 py-1 rounded text-[10px] font-mono border",
-                                            log.action_group === 'error' ? 'bg-red-50 text-red-600 border-red-100' : 
                                             log.action_group === 'user' ? 'bg-blue-50 text-blue-600 border-blue-100' :
                                             'bg-gray-50 text-gray-600 border-gray-200'
                                         )}>
                                             {log.action}
+                                        </span>
+                                        <span className={clsx(
+                                            "mt-1 inline-flex rounded border px-2 py-0.5 text-[10px] font-semibold",
+                                            log.severity === 'critical' || log.severity === 'error'
+                                                ? 'border-red-200 bg-red-50 text-red-700'
+                                                : log.severity === 'warning'
+                                                    ? 'border-amber-200 bg-amber-50 text-amber-700'
+                                                    : 'border-sky-200 bg-sky-50 text-sky-700',
+                                        )}>
+                                            {SEVERITIES.find(level => level.value === log.severity)?.label || log.severity}
                                         </span>
                                     </td>
                                     <td className="px-6 py-4 text-gray-600 max-w-xs truncate" title={log.description}>

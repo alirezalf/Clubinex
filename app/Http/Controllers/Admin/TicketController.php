@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Ticket\ReplyTicketRequest;
 use App\Models\Ticket;
 use App\Models\TicketMessage;
 use App\Services\NotificationService;
-use App\Http\Requests\Ticket\ReplyTicketRequest;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 
 class TicketController extends Controller
 {
@@ -35,21 +35,22 @@ class TicketController extends Controller
         $tickets->getCollection()->transform(function ($ticket) {
             $ticket->created_at_jalali = $ticket->created_at_jalali;
             $ticket->status_farsi = $ticket->status_farsi;
+
             return $ticket;
         });
 
         return Inertia::render('Admin/Tickets/Index', [
             'tickets' => $tickets,
-            'filters' => ['status' => $status]
+            'filters' => ['status' => $status],
         ]);
     }
 
     public function show($id)
     {
-        $ticket = Ticket::with(['user', 'messages' => function($q) {
+        $ticket = Ticket::with(['user', 'liveChatConversation', 'messages' => function ($q) {
             $q->orderBy('created_at', 'asc');
         }, 'messages.user', 'assignedTo'])->findOrFail($id);
-        
+
         // --- اصلاحیه مهم برای رفع باگ بج ---
         // اگر ادمین تیکت را باز کرد و وضعیت "باز" یا "پاسخ مشتری" بود،
         // وضعیت را به "در حال بررسی" تغییر می‌دهیم تا بج قرمز حذف شود.
@@ -58,24 +59,25 @@ class TicketController extends Controller
         }
         // -----------------------------------
 
-        $messages = $ticket->messages->map(function($msg) {
+        $messages = $ticket->messages->map(function ($msg) {
             $msg->created_at_jalali = $msg->created_at_jalali;
+
             return $msg;
         });
 
         return Inertia::render('Admin/Tickets/Show', [
             'ticket' => array_merge($ticket->toArray(), [
                 'status_farsi' => $ticket->status_farsi,
-                'created_at_jalali' => $ticket->created_at_jalali
+                'created_at_jalali' => $ticket->created_at_jalali,
             ]),
-            'messages' => $messages
+            'messages' => $messages,
         ]);
     }
 
     public function reply(ReplyTicketRequest $request, $id)
     {
         $ticket = Ticket::findOrFail($id);
-        
+
         if ($ticket->status === 'closed') {
             return back()->with('error', 'این تیکت بسته شده است.');
         }
@@ -95,19 +97,20 @@ class TicketController extends Controller
             // وقتی ادمین پاسخ داد، وضعیت به "پاسخ داده شده" تغییر می‌کند
             $ticket->update(['status' => 'answered']);
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('Failed to save ticket reply: ' . $e->getMessage());
-            return back()->with('error', 'خطا در ذخیره پاسخ: ' . $e->getMessage());
+            \Illuminate\Support\Facades\Log::error('Failed to save ticket reply: '.$e->getMessage());
+
+            return back()->with('error', 'خطا در ذخیره پاسخ: '.$e->getMessage());
         }
 
         try {
             if ($ticket->user) {
                 NotificationService::send('ticket_reply', $ticket->user, [
                     'ticket_id' => $ticket->id,
-                    'subject' => $ticket->subject
+                    'subject' => $ticket->subject,
                 ]);
             }
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('Failed to send ticket reply notification: ' . $e->getMessage());
+            \Illuminate\Support\Facades\Log::error('Failed to send ticket reply notification: '.$e->getMessage());
         }
 
         return back()->with('success', 'پاسخ شما با موفقیت ارسال شد و به اطلاع کاربر رسید.');
@@ -117,7 +120,7 @@ class TicketController extends Controller
     {
         $ticket = Ticket::findOrFail($id);
         $ticket->update(['status' => 'closed']);
-        
+
         return back()->with('message', 'تیکت با موفقیت بسته شد.');
     }
 }

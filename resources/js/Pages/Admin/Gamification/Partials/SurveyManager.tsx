@@ -6,6 +6,7 @@ const PersianDatePicker = React.lazy(() => import('@/Components/PersianDatePicke
 
 import Pagination from '@/Components/Pagination';
 import type { PaginatedData } from '@/types';
+import { showToast } from '@/Utils/toast';
 
 interface Survey {
     id: number;
@@ -82,7 +83,7 @@ export default function SurveyManager({ surveys }: Props) {
             }
         } catch (error) {
             console.error(error);
-            alert('خطا در ذخیره‌سازی.');
+            showToast('خطا در ذخیره‌سازی.');
         }
     };
 
@@ -107,7 +108,7 @@ export default function SurveyManager({ surveys }: Props) {
                     preserveScroll: true
                 });
             } catch (error) {
-                alert('خطا در حذف.');
+                showToast('خطا در حذف.');
             }
         }
     }

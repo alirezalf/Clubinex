@@ -3,6 +3,7 @@ import { X, Key, Save, ShieldAlert, Loader2, Shield, User } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import FormInput from '@/Components/Form/FormInput';
 import FormSelect from '@/Components/Form/FormSelect';
+import { showToast } from '@/Utils/toast';
 
 interface Props {
     user: any;
@@ -63,7 +64,7 @@ export default function EditUserModal({ user, onClose, clubs, roles, allPermissi
             router.post(route('admin.users.reset-password', user.id), {
                 password: newPass
             }, {
-                onSuccess: () => alert('رمز عبور با موفقیت تغییر کرد.'),
+                onSuccess: () => showToast('رمز عبور با موفقیت تغییر کرد.', 'success'),
                 preserveScroll: true
             });
         }

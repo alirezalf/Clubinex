@@ -14,7 +14,9 @@ interface Ticket {
     status_farsi: string;
     priority: string;
     department: string;
-    user: { id: number; first_name: string; last_name: string; mobile: string };
+    user: { id: number; first_name: string; last_name: string; mobile: string } | null;
+    requester_name: string | null;
+    requester_email: string | null;
     created_at_jalali: string;
 }
 

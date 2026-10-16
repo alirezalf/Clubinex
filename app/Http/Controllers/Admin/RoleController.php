@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
 use App\Http\Requests\Admin\Role\StoreRoleRequest;
 use App\Http\Requests\Admin\Role\UpdateRoleRequest;
 use Inertia\Inertia;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
 {
@@ -17,7 +17,7 @@ class RoleController extends Controller
 
         // Auto-generate permissions if empty (e.g. fresh installation without running seeder)
         if ($permissions->isEmpty()) {
-            $modules = ['users', 'products', 'categories', 'rewards', 'clubs', 'sliders', 'reports', 'settings', 'tickets', 'notifications', 'gamification'];
+            $modules = ['users', 'products', 'categories', 'rewards', 'clubs', 'sliders', 'reports', 'settings', 'tickets', 'live_chat', 'notifications', 'gamification'];
             $actions = ['view', 'create', 'edit', 'delete'];
 
             foreach ($modules as $moduleKey) {
@@ -38,7 +38,7 @@ class RoleController extends Controller
 
         return Inertia::render('Admin/Roles/Index', [
             'roles' => $roles,
-            'permissions' => $permissions
+            'permissions' => $permissions,
         ]);
     }
 
@@ -48,7 +48,7 @@ class RoleController extends Controller
 
         $role = Role::create(['name' => $validated['name']]);
 
-        if (!empty($validated['permissions'])) {
+        if (! empty($validated['permissions'])) {
             $role->syncPermissions($validated['permissions']);
         }
 

@@ -1,12 +1,11 @@
 import { router } from '@inertiajs/react';
-import { Palette, Save, Laptop } from 'lucide-react';
+import { Laptop, Palette, Save } from 'lucide-react';
 import React from 'react';
 import ThemeControls from '@/Components/Theme/ThemeControls';
 import ThemePresets from '@/Components/Theme/ThemePresets';
 import ThemePreview from './ThemePreview';
 
 export default function ThemeCustomizer({ data, setData, submit, handleFileChange }: any) {
-
     const handlePresetSelect = (preset: any) => {
         setData((prev: any) => ({
             ...prev,
@@ -14,7 +13,12 @@ export default function ThemeCustomizer({ data, setData, submit, handleFileChang
             sidebar_bg: preset.sidebar,
             sidebar_text: preset.text,
             header_bg: preset.header,
-            sidebar_texture: preset.texture
+            sidebar_texture: preset.texture,
+            sidebar_hover_bg: preset.hoverBg,
+            sidebar_hover_text: preset.hoverText,
+            card_style: preset.cardStyle,
+            card_shadow: preset.cardShadow,
+            card_opacity: preset.cardOpacity,
         }));
     };
 
@@ -57,6 +61,7 @@ export default function ThemeCustomizer({ data, setData, submit, handleFileChang
                         <ThemePresets
                             currentPrimary={data.primary_color}
                             currentSidebar={data.sidebar_bg}
+                            currentCardStyle={data.card_style}
                             onSelect={handlePresetSelect}
                         />
                     </div>

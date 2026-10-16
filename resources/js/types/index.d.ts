@@ -7,6 +7,7 @@ export interface User {
     avatar: string;
     email_verified_at: string;
     roles: string[];
+    permissions?: string[];
     points: number;
     club?: { id: number, name: string, color: string };
     status?: { id: number, name: string, slug: string, color: string };

@@ -1,7 +1,7 @@
 
 import { Head, useForm, router, usePage } from '@inertiajs/react';
 import clsx from 'clsx';
-import { Save, Globe, Smartphone, Palette, Share2, Phone, Mail, BellRing, Code, ShoppingBag, Headphones, Shield, User as UserIcon, MessageSquare, CreditCard, Package } from 'lucide-react';
+import { Save, Globe, Smartphone, Palette, Share2, Phone, Mail, BellRing, Code, ShoppingBag, Headphones, Shield, User as UserIcon, MessageSquare, CreditCard, Package, SlidersHorizontal } from 'lucide-react';
 import React, { useState, useMemo } from 'react';
 
 // Import Components
@@ -19,11 +19,12 @@ import SmsTemplatesManager from '@/Components/Admin/Settings/SmsTemplatesManager
 import SocialSettings from '@/Components/Admin/Settings/SocialSettings';
 import SystemToolsSettings from '@/Components/Admin/Settings/SystemToolsSettings';
 import ThemeCustomizer from '@/Components/Admin/Settings/ThemeCustomizer';
+import QuickAccessSettings from '@/Components/Admin/Settings/QuickAccessSettings';
 import TicketSettings from '@/Components/Admin/Settings/TicketSettings';
+import LiveChatSettings from '@/Components/Admin/Settings/LiveChatSettings';
 import WordPressSettings from '@/Components/Admin/Settings/WordPressSettings';
 import DashboardLayout from '@/Layouts/DashboardLayout';
 import type { PageProps, User } from '@/types/index';
-import SettingsSidebar from './Settings/Partials/SettingsSidebar';
 
 // Types
 interface SettingItem {
@@ -70,6 +71,7 @@ interface SettingsProps extends PageProps {
     smsTemplates?: SmsTemplate[];
     admins?: User[];
     roles?: {id: number, name: string}[];
+    liveChatDepartments?: { id: number; name: string; description: string | null; agent_ids: number[] }[];
 }
 
 // Tabs Configuration
@@ -77,6 +79,7 @@ const TABS = [
     { id: 'general', label: 'عمومی و سئو', icon: Globe },
     { id: 'modules', label: 'لایسنس و ماژول‌ها', icon: Package },
     { id: 'theme', label: 'شخصی‌سازی ظاهر', icon: Palette },
+    { id: 'quick_access', label: 'نوار ابزار دسترسی سریع', icon: SlidersHorizontal },
     { id: 'login', label: 'تنظیمات ورود', icon: UserIcon }, // New Tab
     { id: 'security', label: 'امنیت', icon: Shield },
     { id: 'payment', label: 'تنظیمات درگاه', icon: CreditCard }, // Payment tab
@@ -86,20 +89,46 @@ const TABS = [
     { id: 'sms_templates', label: 'قالب‌های پیامک', icon: MessageSquare },
     { id: 'email', label: 'تنظیمات ایمیل', icon: Mail },
     { id: 'support', label: 'تیکت و پشتیبانی', icon: Headphones },
+    { id: 'live_chat', label: 'گفت‌وگوی آنلاین', icon: MessageSquare },
     { id: 'wordpress', label: 'فروشگاه (WordPress)', icon: ShoppingBag },
     { id: 'email_themes', label: 'قالب‌های ایمیل', icon: Code },
     { id: 'system_tools', label: 'ابزارهای سیستم', icon: Code },
     { id: 'templates', label: 'تنظیمات رویدادها', icon: BellRing },
 ];
 
-export default function AdminSettings({ settings, notificationTemplates, emailThemes = [], smsTemplates = [], admins = [], roles = [] }: SettingsProps) {
-    const { themeSettings, activeTab: serverActiveTab } = usePage<PageProps<{ themeSettings: any, activeTab: string }>>().props;
+export default function AdminSettings({ settings, notificationTemplates, emailThemes = [], smsTemplates = [], admins = [], roles = [], liveChatDepartments = [] }: SettingsProps) {
+    const { themeSettings, activeTab: serverActiveTab, modules } = usePage<PageProps<{ themeSettings: any, activeTab: string }>>().props;
     const activeTab = serverActiveTab || 'general';
 
     // Helper to extract values safely
     const getSettingValue = (group: string, key: string, defaultVal: any) => {
         const item = settings[group]?.find((s: SettingItem) => s.key === key);
         return item ? item.value : defaultVal;
+    };
+    const getSettingArray = (group: string, key: string): number[] => {
+        const value = getSettingValue(group, key, []);
+        if (Array.isArray(value)) return value.map(Number).filter(Number.isFinite);
+        if (typeof value !== 'string' || !value.trim()) return [];
+        try {
+            const parsed = JSON.parse(value);
+            if (Array.isArray(parsed)) return parsed.map(Number).filter(Number.isFinite);
+        } catch {
+            return value.split(',').map(Number).filter(Number.isFinite);
+        }
+        return [];
+    };
+    const getSettingStringArray = (group: string, key: string, defaults: string[] = []): string[] => {
+        const value = getSettingValue(group, key, defaults);
+        if (Array.isArray(value)) return value.filter((item): item is string => typeof item === 'string');
+        if (typeof value !== 'string' || !value.trim()) return defaults;
+        try {
+            const parsed: unknown = JSON.parse(value);
+            return Array.isArray(parsed)
+                ? parsed.filter((item): item is string => typeof item === 'string')
+                : defaults;
+        } catch {
+            return defaults;
+        }
     };
 
     // Prepare initial form data
@@ -124,6 +153,8 @@ export default function AdminSettings({ settings, notificationTemplates, emailTh
         primary_color: getSettingValue('theme', 'primary_color', '#0284c7'),
         sidebar_bg: getSettingValue('theme', 'sidebar_bg', '#ffffff'),
         sidebar_text: getSettingValue('theme', 'sidebar_text', '#1f2937'),
+        sidebar_hover_bg: getSettingValue('theme', 'sidebar_hover_bg', 'rgba(0,0,0,0.05)'),
+        sidebar_hover_text: getSettingValue('theme', 'sidebar_hover_text', '#1f2937'),
         sidebar_texture: getSettingValue('theme', 'sidebar_texture', 'none'),
         header_bg: getSettingValue('theme', 'header_bg', 'rgba(255,255,255,0.8)'),
         radius_size: getSettingValue('theme', 'radius_size', '0.75rem'),
@@ -131,6 +162,7 @@ export default function AdminSettings({ settings, notificationTemplates, emailTh
         card_shadow: getSettingValue('theme', 'card_shadow', 'sm'),
         card_opacity: getSettingValue('theme', 'card_opacity', '1'),
         sidebar_collapsed: getSettingValue('theme', 'sidebar_collapsed', '0') === '1',
+        quick_access_items: getSettingStringArray('theme', 'quick_access_items', ['dashboard', 'users', 'tickets', 'live-chat', 'settings']),
 
         reset_personal_theme: false, // Do not reset by default
         logo_url: getSettingValue('theme', 'logo_url', null) as File | string | null,
@@ -210,7 +242,38 @@ export default function AdminSettings({ settings, notificationTemplates, emailTh
 
         // Support
         ticket_auto_close_hours: getSettingValue('support', 'ticket_auto_close_hours', ''),
-        support_agents: getSettingValue('support', 'support_agents', []),
+        support_agents: getSettingArray('support', 'support_agents'),
+        live_chat_enabled: getSettingValue('live_chat', 'live_chat_enabled', '1') === '1' || getSettingValue('live_chat', 'live_chat_enabled', '1') === 'true',
+        live_chat_schedule: getSettingValue('live_chat', 'live_chat_schedule', {
+            weekly: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(day => [
+                day,
+                {
+                    enabled: String(getSettingValue('live_chat', 'live_chat_available_days', '0,1,2,3,4,5,6')).split(',').includes(String(day)),
+                    start: getSettingValue('live_chat', 'live_chat_start_time', '09:00'),
+                    end: getSettingValue('live_chat', 'live_chat_end_time', '17:00'),
+                },
+            ])),
+            holidays: [],
+        }),
+        live_chat_title: getSettingValue('live_chat', 'live_chat_title', 'گفت‌وگوی آنلاین'),
+        live_chat_welcome: getSettingValue('live_chat', 'live_chat_welcome', 'سلام! چطور می‌توانیم کمکتان کنیم؟'),
+        live_chat_offline_message: getSettingValue('live_chat', 'live_chat_offline_message', 'در حال حاضر پاسخ‌گو آنلاین نیست؛ پیام شما ثبت می‌شود.'),
+        live_chat_icon: getSettingValue('live_chat', 'live_chat_icon', 'bubble'),
+        live_chat_hours_enabled: getSettingValue('live_chat', 'live_chat_hours_enabled', '0') === '1' || getSettingValue('live_chat', 'live_chat_hours_enabled', '0') === 'true',
+        live_chat_start_time: getSettingValue('live_chat', 'live_chat_start_time', '09:00'),
+        live_chat_end_time: getSettingValue('live_chat', 'live_chat_end_time', '17:00'),
+        live_chat_available_days: getSettingValue('live_chat', 'live_chat_available_days', '0,1,2,3,4,5,6'),
+        live_chat_max_file_size_mb: getSettingValue('live_chat', 'live_chat_max_file_size_mb', '10'),
+        live_chat_allowed_extensions: getSettingValue('live_chat', 'live_chat_allowed_extensions', 'jpg,jpeg,png,webp,gif,pdf,txt,doc,docx,xls,xlsx'),
+        live_chat_sla_enabled: ['1', 'true'].includes(String(getSettingValue('live_chat', 'live_chat_sla_enabled', '1'))),
+        live_chat_sla_business_hours_only: ['1', 'true'].includes(String(getSettingValue('live_chat', 'live_chat_sla_business_hours_only', '1'))),
+        live_chat_sla_first_response_minutes: getSettingValue('live_chat', 'live_chat_sla_first_response_minutes', '10'),
+        live_chat_sla_resolution_hours: getSettingValue('live_chat', 'live_chat_sla_resolution_hours', '24'),
+        live_chat_sla_warning_percent: getSettingValue('live_chat', 'live_chat_sla_warning_percent', '80'),
+        live_chat_auto_assignment_enabled: ['1', 'true'].includes(String(getSettingValue('live_chat', 'live_chat_auto_assignment_enabled', '1'))),
+        live_chat_assignment_strategy: getSettingValue('live_chat', 'live_chat_assignment_strategy', 'least_active'),
+        live_chat_internal_notes_enabled: ['1', 'true'].includes(String(getSettingValue('live_chat', 'live_chat_internal_notes_enabled', '1'))),
+        live_chat_saved_replies: getSettingValue('live_chat', 'live_chat_saved_replies', '[]'),
 
         // Security
         max_login_attempts: getSettingValue('security', 'max_login_attempts', '5'),
@@ -229,14 +292,17 @@ export default function AdminSettings({ settings, notificationTemplates, emailTh
         enable_surveys: getSettingValue('modules', 'enable_surveys', '1') === '1' || getSettingValue('modules', 'enable_surveys', '1') === 'true',
         enable_tickets: getSettingValue('modules', 'enable_tickets', '1') === '1' || getSettingValue('modules', 'enable_tickets', '1') === 'true',
         enable_reports: getSettingValue('modules', 'enable_reports', '1') === '1' || getSettingValue('modules', 'enable_reports', '1') === 'true',
+        enable_live_chat: getSettingValue('modules', 'enable_live_chat', '1') === '1' || getSettingValue('modules', 'enable_live_chat', '1') === 'true',
+        enable_live_chat_departments: getSettingValue('modules', 'enable_live_chat_departments', '1') === '1' || getSettingValue('modules', 'enable_live_chat_departments', '1') === 'true',
     };
     }, [settings, themeSettings]);
 
     // Define fields per tab to prevent overwriting unrelated settings
     const TAB_FIELDS: Record<string, string[]> = {
         general: ['site_title', 'site_description', 'footer_text', 'meta_keywords', 'og_image', 'app_name', 'support_mobile', 'author', 'app_version', 'app_description'],
-        modules: ['license_key', 'enable_clubs', 'enable_lucky_wheel', 'enable_products', 'enable_rewards', 'enable_wallet', 'enable_referrals', 'enable_surveys', 'enable_tickets', 'enable_reports'],
-        theme: ['primary_color', 'sidebar_bg', 'sidebar_text', 'sidebar_texture', 'header_bg', 'radius_size', 'card_style', 'card_shadow', 'card_opacity', 'sidebar_collapsed', 'reset_personal_theme', 'logo_url', 'favicon_url'],
+        modules: ['license_key', 'enable_clubs', 'enable_lucky_wheel', 'enable_products', 'enable_rewards', 'enable_wallet', 'enable_referrals', 'enable_surveys', 'enable_tickets', 'enable_reports', 'enable_live_chat', 'enable_live_chat_departments'],
+        theme: ['primary_color', 'sidebar_bg', 'sidebar_text', 'sidebar_hover_bg', 'sidebar_hover_text', 'sidebar_texture', 'header_bg', 'radius_size', 'card_style', 'card_shadow', 'card_opacity', 'sidebar_collapsed', 'reset_personal_theme', 'logo_url', 'favicon_url'],
+        quick_access: ['quick_access_items'],
         login: ['login_theme', 'login_layout_reversed', 'login_left_bg_type', 'login_left_image', 'login_left_color', 'login_left_gradient', 'login_right_bg_type', 'login_right_image', 'login_right_color', 'login_right_gradient', 'login_title', 'login_subtitle', 'login_copyright', 'login_slogan_title', 'login_slogan_text', 'login_logo', 'login_title_color', 'login_subtitle_color', 'login_slogan_color', 'login_copyright_color', 'login_btn_bg', 'login_btn_text', 'login_card_bg', 'login_tab_active_bg', 'login_tab_active_text', 'login_tab_inactive_text', 'login_tab_container_bg', 'login_card_glass'],
         contact: ['admin_mobile', 'support_email', 'address'],
         social: ['instagram', 'telegram', 'whatsapp', 'linkedin'],
@@ -245,6 +311,7 @@ export default function AdminSettings({ settings, notificationTemplates, emailTh
         email: ['mail_host', 'mail_port', 'mail_username', 'mail_password', 'mail_from_address', 'mail_from_name'],
         wordpress: ['wp_url', 'wp_consumer_key', 'wp_consumer_secret'],
         support: ['ticket_auto_close_hours', 'support_agents'],
+        live_chat: ['live_chat_enabled', 'live_chat_title', 'live_chat_welcome', 'live_chat_offline_message', 'live_chat_icon', 'live_chat_hours_enabled', 'live_chat_start_time', 'live_chat_end_time', 'live_chat_available_days', 'live_chat_schedule', 'live_chat_max_file_size_mb', 'live_chat_allowed_extensions', 'live_chat_sla_enabled', 'live_chat_sla_business_hours_only', 'live_chat_sla_first_response_minutes', 'live_chat_sla_resolution_hours', 'live_chat_sla_warning_percent', 'live_chat_auto_assignment_enabled', 'live_chat_assignment_strategy', 'live_chat_internal_notes_enabled', 'live_chat_saved_replies', 'support_agents'],
         security: ['max_login_attempts', 'lockout_time', 'session_timeout', 'captcha_enabled', 'default_role'],
     };
 
@@ -263,6 +330,10 @@ export default function AdminSettings({ settings, notificationTemplates, emailTh
                 const val = data[field];
                 if (val instanceof File) {
                     formData.append(field, val);
+                } else if (val !== null && typeof val === 'object') {
+                    formData.append(field, JSON.stringify(val));
+                } else if (typeof val === 'boolean') {
+                    formData.append(field, val ? '1' : '0');
                 } else if (val !== null && val !== undefined) {
                     formData.append(field, String(val));
                 }
@@ -324,6 +395,8 @@ export default function AdminSettings({ settings, notificationTemplates, emailTh
 
                     {activeTab === 'theme' ? (
                         <ThemeCustomizer data={data} setData={setData} submit={submit} handleFileChange={handleFileChange} />
+                    ) : activeTab === 'quick_access' ? (
+                        <QuickAccessSettings data={data} setData={setData} submit={submit} />
                     ) : activeTab === 'templates' ? (
                         <TemplateEditor templates={notificationTemplates} emailThemes={emailThemes} smsTemplates={smsTemplates} />
                     ) : activeTab === 'email_themes' ? (
@@ -371,6 +444,10 @@ export default function AdminSettings({ settings, notificationTemplates, emailTh
 
                             {activeTab === 'support' && (
                                 <TicketSettings data={data} setData={setData} admins={admins} />
+                            )}
+
+                            {activeTab === 'live_chat' && (
+                                <LiveChatSettings data={data} setData={handleSettingChange} admins={admins} departments={liveChatDepartments} departmentModuleEnabled={Boolean(modules?.enable_live_chat_departments)} />
                             )}
 
                             {activeTab === 'wordpress' && (

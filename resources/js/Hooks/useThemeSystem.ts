@@ -6,6 +6,8 @@ export interface ThemeSettings {
     header_bg?: string;
     sidebar_bg?: string;
     sidebar_text?: string;
+    sidebar_hover_bg?: string;
+    sidebar_hover_text?: string;
     sidebar_texture?: string;
     radius_size?: string;
     sidebar_collapsed?: boolean;
@@ -39,10 +41,14 @@ export function useThemeSystem(themeSettings?: ThemeSettings) {
         // 3. Apply CSS Variables
         root.style.setProperty('--sidebar-bg', sidebarBg);
         root.style.setProperty('--sidebar-text', settings.sidebar_text || '#1f2937');
+        root.style.setProperty('--sidebar-hover-bg', settings.sidebar_hover_bg || 'rgba(0,0,0,0.05)');
+        root.style.setProperty('--sidebar-hover-text', settings.sidebar_hover_text || '#1f2937');
         root.style.setProperty('--header-bg', headerBg);
         root.style.setProperty('--header-text', headerText);
         root.style.setProperty('--header-text-muted', headerTextMuted);
         root.style.setProperty('--header-hover', headerHover);
+        root.style.setProperty('--header-border', `color-mix(in srgb, ${headerText} 12%, transparent)`);
+        root.style.setProperty('--header-shadow', '0 4px 20px rgba(15,23,42,0.06)');
         root.style.setProperty('--radius-xl', settings.radius_size || '0.75rem');
         root.style.setProperty('--radius-2xl', `calc(${settings.radius_size || '0.75rem'} + 0.25rem)`);
         root.style.setProperty('--card-opacity', settings.card_opacity || '1');

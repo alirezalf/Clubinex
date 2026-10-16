@@ -126,9 +126,12 @@ export default function AdminTicketShow({ auth, ticket, messages }: PageProps<{ 
                     <div>
                         <h1 className="text-xl font-bold text-gray-800 mb-2">{ticket.subject}</h1>
                         <div className="flex gap-4 text-xs text-gray-500">
-                            <Link href={route('admin.users', {search: ticket.user?.mobile})} className="flex items-center gap-1 hover:text-primary-600 underline font-medium">
-                                <User size={12}/> {ticket.user?.first_name} {ticket.user?.last_name} ({ticket.user?.mobile})
-                            </Link>
+                            {ticket.user
+                                ? <Link href={route('admin.users', {search: ticket.user.mobile})} className="flex items-center gap-1 hover:text-primary-600 underline font-medium"><User size={12}/> {ticket.user.first_name} {ticket.user.last_name} ({ticket.user.mobile})</Link>
+                                : <span className="flex items-center gap-1"><User size={12}/> {ticket.requester_name || 'مهمان'} {ticket.requester_email ? `(${ticket.requester_email})` : ''}</span>}
+                            {ticket.live_chat_conversation && (
+                                <Link href={route('admin.live-chat.show', ticket.live_chat_conversation.public_id)} className="text-primary-700 underline">مشاهده گفتگوی زنده</Link>
+                            )}
                             <span className="w-1 h-1 bg-gray-300 rounded-full self-center"></span>
                             <span>دپارتمان: {ticket.department}</span>
                             <span className="w-1 h-1 bg-gray-300 rounded-full self-center"></span>

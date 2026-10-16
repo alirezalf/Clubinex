@@ -5,6 +5,7 @@ import GuestLayout from '@/Layouts/GuestLayout';
 import LandingCTA from './Welcome/Partials/LandingCTA';
 import LandingFeatures from './Welcome/Partials/LandingFeatures';
 import LandingHero from './Welcome/Partials/LandingHero';
+import LiveChatWidget from '@/Components/LiveChatWidget';
 
 interface SeoData {
     title: string;
@@ -32,6 +33,7 @@ export default function Welcome({ seo, slider }: { seo: SeoData, slider: any }) 
             <LandingFeatures />
 
             <LandingCTA />
+            <LiveChatWidget />
         </GuestLayout>
     );
 }

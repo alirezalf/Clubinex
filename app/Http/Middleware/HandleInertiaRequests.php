@@ -2,19 +2,19 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Slider;
+use App\Models\SystemSetting;
+use App\Models\Ticket;
+use App\Services\ThemeService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
-use App\Models\Ticket;
-use App\Models\SystemSetting;
-use App\Models\Slider;
-use Illuminate\Support\Facades\Route;
-
-use App\Services\ThemeService;
 
 class HandleInertiaRequests extends Middleware
 {
     protected $rootView = 'app';
+
     protected $themeService;
 
     public function __construct(ThemeService $themeService)
@@ -54,6 +54,7 @@ class HandleInertiaRequests extends Middleware
                     'mobile' => $user->mobile,
                     'avatar' => $user->avatar,
                     'roles' => $user->getRoleNames(),
+                    'permissions' => $user->getAllPermissions()->pluck('name')->values(),
                     'points' => $user->current_points,
                 ] : null,
             ],
@@ -61,12 +62,18 @@ class HandleInertiaRequests extends Middleware
             'unreadNotificationsCount' => fn () => $user ? $user->unreadNotifications()->count() : 0,
             'badges' => fn () => $this->getBadges($user),
             'themeSettings' => $activeTheme,
+            'quickAccessItems' => fn () => SystemSetting::getValue(
+                'theme',
+                'quick_access_items',
+                ['dashboard', 'users', 'tickets', 'live-chat', 'settings']
+            ),
             // 4. Login Settings (Lazy Evaluation)
             'loginSettings' => fn () => \Illuminate\Support\Facades\Cache::remember('login_settings', 3600, function () {
                 return SystemSetting::where('group', 'login')->pluck('value', 'key')->toArray();
             }),
             'site' => fn () => \Illuminate\Support\Facades\Cache::remember('site_settings', 3600, function () {
                 $general = SystemSetting::where('group', 'general')->pluck('value', 'key')->toArray();
+
                 return [
                     'name' => $general['app_name'] ?? $general['site_title'] ?? $general['site_name'] ?? 'Clubinex',
                     'logo' => $general['site_logo'] ?? null,
@@ -89,13 +96,15 @@ class HandleInertiaRequests extends Middleware
                 $moduleKeys = [
                     'enable_referrals', 'enable_wallet', 'enable_clubs',
                     'enable_products', 'enable_rewards', 'enable_lucky_wheel',
-                    'enable_surveys', 'enable_tickets', 'enable_reports'
+                    'enable_surveys', 'enable_tickets', 'enable_reports', 'enable_live_chat',
+                    'enable_live_chat_departments',
                 ];
                 foreach ($moduleKeys as $k) {
                     $isEnabledInDb = isset($dbModules[$k]) && ($dbModules[$k] === '1' || $dbModules[$k] === true);
-                    $isAllowedByLicense = !empty($licenseModules[$k]);
+                    $isAllowedByLicense = ! empty($licenseModules[$k]);
                     $effectiveModules[$k] = $isEnabledInDb && $isAllowedByLicense;
                 }
+
                 return $effectiveModules;
             }),
             // 3. دریافت هوشمند اسلایدر برای صفحه جاری (Lazy Evaluation)
@@ -119,12 +128,12 @@ class HandleInertiaRequests extends Middleware
 
         if ($user) {
             $ticketBadges['user'] = Ticket::where('user_id', $user->id)
-                             ->where('status', 'answered')
-                             ->count();
+                ->where('status', 'answered')
+                ->count();
 
             if ($user->hasRole(['super-admin', 'admin', 'staff'])) {
                 $query = Ticket::whereIn('status', ['open', 'customer_reply']);
-                if (!$user->hasRole('super-admin')) {
+                if (! $user->hasRole('super-admin')) {
                     $query->where('assigned_to', $user->id);
                 }
                 $ticketBadges['admin'] = $query->count();
@@ -142,7 +151,7 @@ class HandleInertiaRequests extends Middleware
 
     private function getPageSlider(Request $request)
     {
-        if ($request->isMethod('GET') && !$request->wantsJson()) {
+        if ($request->isMethod('GET') && ! $request->wantsJson()) {
             $currentRoute = Route::currentRouteName();
             if ($currentRoute) {
                 return \Illuminate\Support\Facades\Cache::remember("slider_{$currentRoute}", 600, function () use ($currentRoute) {
@@ -153,6 +162,7 @@ class HandleInertiaRequests extends Middleware
                 });
             }
         }
+
         return null;
     }
 }

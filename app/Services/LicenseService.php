@@ -9,24 +9,22 @@ class LicenseService
 {
     /**
      * The public key used to verify the license signature.
-     * This ensures that only the generator holding the private key can create valid licenses.
+     * The matching private key is stored in the ignored license-keys directory on the offline issuer workstation.
      */
-    private const PUBLIC_KEY = <<<EOD
+    private const PUBLIC_KEY = <<<'EOD'
 -----BEGIN PUBLIC KEY-----
-MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAo03hm+YWiOn+y7Fho6cL
-lcib7w+QYe7F0+2XhAqrYq35YyrbvAwBGCsNcOTHb0HG1MPizqeTmdnRYdJc9lsg
-SaT0RylhZhfIQl7pH9r7toaj24BpfYSraCArDn2fwIQO0c1bmqZ+QiUCHUtNQv5A
-Vxp28GTAEzyxLXhtjL2oXn5VAOOqDPHucTcVyrjijpOK7HEDoWc/F7FaPx8RmEo9
-tSd2KfTOUslEFnR4o0V1BSSf4VtZyBdMnSgJvKGehBVbzYZcyF2nVQjtvJom5hQh
-M/iOQgB2iIQvoxAA+TY+4WerwGlT0PYMJPfOSgjdKn9H8BGxJ5FeamH/wqR9k7qX
-JQIDAQAB
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0KmxEyq75Ss0IfIOycuH
+DB0PTwfP8MrzwCn6JL3TIGiAhuMFlBsJ0wAnjEkB41ULc+b1T2wUG1WVOfCgMAu+
+ymnhWDZzp50Eo3P/YpgMNOS66mxVB60PRevuft5WBgsXS2ZjPoqKZEtzGoiG/W19
+CQACR2/JlSlQitLo7Q1H2CWhDYTP7hE6+vruqIbpfsxSQQ8pQJIgLixQukBI7GJK
+8nGfYGFF976M5oCVcVeGNJjAciqz6JnstpbrD7k7lSEVfRiA3qKPmWQMYnjvnuog
+a6EL+ZaeN4nHE4y/Eo3VUjlqbDVyA77UH/Ibo0ksFdsmDaQugAcipWWeLNfGBPbz
+VwIDAQAB
 -----END PUBLIC KEY-----
 EOD;
 
     /**
      * Generate a unique identifier for this server/installation
-     *
-     * @return string
      */
     public static function getMachineId(): string
     {
@@ -59,7 +57,7 @@ EOD;
     /**
      * Parse and verify a license token using RS256
      *
-     * @param string $token JWT string
+     * @param  string  $token  JWT string
      * @return array|false Returns the claims array if valid, boolean false if invalid
      */
     public static function verifyLicense(string $token)
@@ -78,12 +76,12 @@ EOD;
 
             // Check algorithm
             $header = json_decode(self::base64UrlDecode($header64), true);
-            if (!$header || !isset($header['alg']) || $header['alg'] !== 'RS256') {
+            if (! $header || ! isset($header['alg']) || $header['alg'] !== 'RS256') {
                 return false;
             }
 
             // Verify signature using OpenSSL
-            $dataToSign = $header64 . '.' . $payload64;
+            $dataToSign = $header64.'.'.$payload64;
             $signature = self::base64UrlDecode($signature64);
 
             $isValid = openssl_verify(
@@ -110,10 +108,11 @@ EOD;
                     ->where('key', 'last_known_time')
                     ->first();
 
-                $lastKnownTime = $lastKnownTimeSetting ? (int)$lastKnownTimeSetting->value : 0;
+                $lastKnownTime = $lastKnownTimeSetting ? (int) $lastKnownTimeSetting->value : 0;
 
                 if ($currentTime < $lastKnownTime) {
-                    Log::warning('Clock rollback detected. Current time: ' . $currentTime . ', Last known: ' . $lastKnownTime);
+                    Log::warning('Clock rollback detected. Current time: '.$currentTime.', Last known: '.$lastKnownTime);
+
                     return false;
                 }
 
@@ -122,12 +121,12 @@ EOD;
                     if ($lastKnownTimeSetting) {
                         \Illuminate\Support\Facades\DB::table('system_settings')
                             ->where('id', $lastKnownTimeSetting->id)
-                            ->update(['value' => (string)$currentTime]);
+                            ->update(['value' => (string) $currentTime]);
                     } else {
                         \Illuminate\Support\Facades\DB::table('system_settings')->insert([
                             'group' => 'general',
                             'key' => 'last_known_time',
-                            'value' => (string)$currentTime,
+                            'value' => (string) $currentTime,
                             'type' => 'string',
                             'label' => 'آخرین بازدید زمانی',
                             'is_public' => false,
@@ -139,7 +138,7 @@ EOD;
             } catch (\Exception $dbEx) {
                 // If DB is not ready or throws exception, do not fail license verification
                 // just log it.
-                Log::error('License anti-rollback DB error: ' . $dbEx->getMessage());
+                Log::error('License anti-rollback DB error: '.$dbEx->getMessage());
             }
 
             // Check expiry
@@ -155,7 +154,8 @@ EOD;
 
             return $payload;
         } catch (Exception $e) {
-            Log::error('License verification failed: ' . $e->getMessage());
+            Log::error('License verification failed: '.$e->getMessage());
+
             return false;
         }
     }
@@ -167,6 +167,7 @@ EOD;
             $padlen = 4 - $remainder;
             $data .= str_repeat('=', $padlen);
         }
+
         return base64_decode(strtr($data, '-_', '+/'));
     }
 }

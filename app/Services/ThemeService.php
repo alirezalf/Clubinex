@@ -63,7 +63,7 @@ class ThemeService
         // 2. Override with User Preferences
         if ($user && !empty($user->theme_preferences) && is_array($user->theme_preferences)) {
             foreach ($user->theme_preferences as $key => $value) {
-                if (!empty($value) && in_array($key, self::getAllowedKeys())) {
+                if ($value !== null && $value !== '' && in_array($key, self::getAllowedKeys(), true)) {
                     $theme[$key] = $value;
                 }
             }
@@ -81,7 +81,7 @@ class ThemeService
         $preferences = [];
 
         foreach ($data as $key => $value) {
-            if (in_array($key, $allowedKeys)) {
+            if (in_array($key, $allowedKeys, true)) {
                 $preferences[$key] = $value;
             }
         }
@@ -102,7 +102,7 @@ class ThemeService
         $allowedKeys = self::getAllowedKeys();
 
         foreach ($data as $key => $value) {
-            if (in_array($key, $allowedKeys)) {
+            if (in_array($key, $allowedKeys, true)) {
                 SystemSetting::setValue('theme', $key, $value);
             }
         }

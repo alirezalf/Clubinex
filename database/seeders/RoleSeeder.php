@@ -3,9 +3,9 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
 use Illuminate\Support\Facades\Schema;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class RoleSeeder extends Seeder
 {
@@ -14,7 +14,7 @@ class RoleSeeder extends Seeder
         // جلوگیری از خطای عدم وجود جدول کش در هنگام سید کردن
         // اگر درایور دیتابیس بود ولی جدولش نبود، موقتاً به آرایه سوئیچ کن
         try {
-            if (config('cache.default') === 'database' && !Schema::hasTable('cache')) {
+            if (config('cache.default') === 'database' && ! Schema::hasTable('cache')) {
                 config(['cache.default' => 'array']);
             }
         } catch (\Exception $e) {
@@ -32,6 +32,7 @@ class RoleSeeder extends Seeder
             'reports' => 'گزارشات',
             'settings' => 'تنظیمات',
             'tickets' => 'تیکت‌ها',
+            'live_chat' => 'گفت‌وگوی زنده',
             'notifications' => 'اعلان‌ها',
             'gamification' => 'بازی‌سازی',
         ];
@@ -51,7 +52,7 @@ class RoleSeeder extends Seeder
                 Permission::firstOrCreate(['name' => $permissionName]);
             }
         }
-        
+
         // اضافه کردن پرمیشن‌های خاص
         $extraPermissions = [
             'dashboard.view',
@@ -59,8 +60,9 @@ class RoleSeeder extends Seeder
             'products.sync_wp',
             'products.approve',
             'rewards.approve',
+            'live_chat.internal_notes',
         ];
-        
+
         foreach ($extraPermissions as $perm) {
             Permission::firstOrCreate(['name' => $perm]);
         }
@@ -73,10 +75,10 @@ class RoleSeeder extends Seeder
         $userRole = Role::firstOrCreate(['name' => 'user']);
 
         // 4. تخصیص پرمیشن‌ها
-        
+
         // سوپر ادمین: همه چیز
         $superAdminRole->givePermissionTo(Permission::all());
-        
+
         // ادمین: همه چیز به جز برخی تنظیمات حساس (در صورت نیاز) - فعلا همه چیز
         $adminRole->givePermissionTo(Permission::all());
 
@@ -86,6 +88,7 @@ class RoleSeeder extends Seeder
             ->orWhere('name', 'like', '%.edit')
             ->get();
         $staffRole->syncPermissions($staffPermissions);
+        $staffRole->givePermissionTo('live_chat.internal_notes');
 
         // ایجنت: دسترسی محدود
         $agentRole->syncPermissions([

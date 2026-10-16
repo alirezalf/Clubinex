@@ -1,7 +1,13 @@
 
 // تابع کمکی برای تبدیل هگز به RGB و تولید طیف‌های رنگی
 export const generateColorShades = (hex: string) => {
-    hex = hex.replace('#', '');
+    hex = hex.trim().replace(/^#/, '');
+    if (/^[0-9a-f]{3}$/i.test(hex)) {
+        hex = hex.split('').map(channel => channel + channel).join('');
+    }
+    if (!/^[0-9a-f]{6}$/i.test(hex)) {
+        hex = '0284c7';
+    }
     const r = parseInt(hex.substring(0, 2), 16);
     const g = parseInt(hex.substring(2, 4), 16);
     const b = parseInt(hex.substring(4, 6), 16);
@@ -41,6 +47,7 @@ export const getContrastColor = (color: string, lightText = '#ffffff', darkText 
         if (hex.length === 3) {
             hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
         }
+        if (!/^[0-9a-f]{6}$/i.test(hex)) return darkText;
         r = parseInt(hex.substring(0, 2), 16);
         g = parseInt(hex.substring(2, 4), 16);
         b = parseInt(hex.substring(4, 6), 16);
@@ -48,7 +55,7 @@ export const getContrastColor = (color: string, lightText = '#ffffff', darkText 
     // Handle RGB/RGBA
     else if (color.startsWith('rgb')) {
         const values = color.match(/(\d+(\.\d+)?)/g);
-        if (values) {
+        if (values && values.length >= 3) {
             r = parseFloat(values[0]);
             g = parseFloat(values[1]);
             b = parseFloat(values[2]);

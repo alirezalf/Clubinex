@@ -21,6 +21,7 @@ export default defineConfig(({ mode }) => {
                 input: [
                     'resources/css/app.css',
                     'resources/js/app.tsx',
+                    'resources/js/live-chat-embed.tsx',
                 ],
                 refresh: true,
             }),

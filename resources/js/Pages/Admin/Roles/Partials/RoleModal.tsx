@@ -31,6 +31,7 @@ const moduleNames: Record<string, string> = {
     reports: 'گزارشات',
     settings: 'تنظیمات سیستم',
     tickets: 'پشتیبانی و تیکت',
+    live_chat: 'گفت‌وگوی زنده',
     notifications: 'اعلان‌ها (پیامک/ایمیل)',
     gamification: 'گیمیفیکیشن و نظرسنجی',
     dashboard: 'داشبورد',

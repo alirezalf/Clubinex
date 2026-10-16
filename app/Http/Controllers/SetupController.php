@@ -110,6 +110,8 @@ class SetupController extends Controller
                 ['group' => 'modules', 'key' => 'enable_surveys', 'value' => '1'],
                 ['group' => 'modules', 'key' => 'enable_tickets', 'value' => '1'],
                 ['group' => 'modules', 'key' => 'enable_reports', 'value' => '1'],
+                ['group' => 'modules', 'key' => 'enable_live_chat', 'value' => '1'],
+                ['group' => 'modules', 'key' => 'enable_live_chat_departments', 'value' => '1'],
             ];
 
             foreach ($coreSettings as $setting) {

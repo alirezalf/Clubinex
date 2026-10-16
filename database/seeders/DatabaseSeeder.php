@@ -44,6 +44,7 @@ class DatabaseSeeder extends Seeder
         // 4. فراخوانی سایر سیدرها
         $this->call([
             SettingSeeder::class,
+            LiveChatSeeder::class,
             ProvinceCitySeeder::class, // Added before UserSeeder
             RoleSeeder::class,
             PointRuleSeeder::class,

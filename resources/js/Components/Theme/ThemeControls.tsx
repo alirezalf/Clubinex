@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { Layout, Sun, Moon, Palette, Monitor, MenuSquare, X, CreditCard, Layers, Box } from 'lucide-react';
 import React from 'react';
+import { getContrastColor } from '@/Utils/ThemeUtils';
 
 interface Props {
     data: any;
@@ -14,6 +15,7 @@ export default function ThemeControls({ data, setData, isAdminContext = false }:
     const applySidebarMode = (mode: 'light' | 'dark' | 'brand' | 'glass') => {
         let bg = '#ffffff';
         let text = '#1f2937';
+        let hoverBg = 'rgba(0,0,0,0.05)';
 
         switch (mode) {
             case 'light':
@@ -23,18 +25,30 @@ export default function ThemeControls({ data, setData, isAdminContext = false }:
             case 'dark':
                 bg = '#111827';
                 text = '#f9fafb';
+                hoverBg = 'rgba(255,255,255,0.12)';
                 break;
             case 'brand':
                 bg = data.primary_color as string;
-                text = '#ffffff';
+                text = getContrastColor(bg);
+                hoverBg = 'rgba(255,255,255,0.16)';
                 break;
             case 'glass':
                 bg = 'rgba(255, 255, 255, 0.6)';
                 text = '#1f2937';
+                hoverBg = 'rgba(0,0,0,0.08)';
                 break;
         }
         setData('sidebar_bg', bg);
         setData('sidebar_text', text);
+        setData('sidebar_hover_bg', hoverBg);
+        setData('sidebar_hover_text', text);
+    };
+
+    const sidebarModeBackgrounds: Record<string, string> = {
+        light: '#ffffff',
+        dark: '#111827',
+        brand: data.primary_color as string,
+        glass: 'rgba(255, 255, 255, 0.6)',
     };
 
     return (
@@ -187,7 +201,9 @@ export default function ThemeControls({ data, setData, isAdminContext = false }:
                             onClick={() => applySidebarMode(m.id as any)}
                             className={clsx(
                                 'flex flex-col items-center justify-center gap-1 rounded-lg border py-2 text-[10px] font-medium transition',
-                                'border-gray-200 text-gray-600 hover:bg-gray-50 bg-white',
+                                data.sidebar_bg === sidebarModeBackgrounds[m.id]
+                                    ? 'border-primary-500 bg-primary-50 text-primary-700 ring-1 ring-primary-500'
+                                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50',
                             )}
                         >
                             <m.icon size={14} />

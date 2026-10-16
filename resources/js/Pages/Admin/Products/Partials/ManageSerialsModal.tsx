@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import { X, Trash2, Plus, RefreshCw, Loader2, Sparkles, Copy, Settings } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import { http as axios } from '@/Utils/http';
+import { showToast } from '@/Utils/toast';
 
 export default function ManageSerialsModal({ isOpen, onClose, productId, productTitle, modelName }: any) {
     // Hooks must run unconditionally — early return happens below, after hooks.
@@ -88,7 +89,7 @@ export default function ManageSerialsModal({ isOpen, onClose, productId, product
                     fetchSerials(page);
                 })
                 .catch(err => {
-                    alert(err.response?.data?.message || 'خطا در حذف');
+                    showToast(err.response?.data?.message || 'خطا در حذف');
                 });
         }
     };

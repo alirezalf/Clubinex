@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import { X, RefreshCw, Loader2, StopCircle, ArrowLeft, AlertTriangle } from 'lucide-react';
 import React, { useState, useRef, useEffect } from 'react';
 import { http as axios } from '@/Utils/http';
+import { showToast } from '@/Utils/toast';
 
 export default function WpProductSyncModal({ isOpen, onClose }: any) {
     // Hooks must run unconditionally — early return happens below, after hooks.
@@ -37,7 +38,7 @@ export default function WpProductSyncModal({ isOpen, onClose }: any) {
                 // Ensure unique keys here too
                 setWpFields(Array.from(new Set(res.data.keys)));
             } catch (err) {
-                alert('خطا در اتصال به وردپرس.');
+                showToast('خطا در اتصال به وردپرس.');
                 onClose();
             } finally {
                 setLoadingWpSchema(false);
@@ -50,7 +51,7 @@ export default function WpProductSyncModal({ isOpen, onClose }: any) {
 
     const startSyncProcess = async () => {
         if (!mapping.title) {
-            alert('انتخاب فیلد عنوان محصول الزامی است.');
+            showToast('انتخاب فیلد عنوان محصول الزامی است.', 'warning');
             return;
         }
 
@@ -87,7 +88,7 @@ export default function WpProductSyncModal({ isOpen, onClose }: any) {
                     finished = resData.finished;
                     page = resData.next_page;
                 } else {
-                    alert('خطا در همگام‌سازی: ' + resData.message);
+                    showToast('خطا در همگام‌سازی: ' + resData.message);
                     finished = true;
                 }
             }
@@ -95,14 +96,14 @@ export default function WpProductSyncModal({ isOpen, onClose }: any) {
             if (!stopSyncRef.current) {
                 setSyncProgress(100);
                 setTimeout(() => {
-                    alert('عملیات با موفقیت پایان یافت.');
+                    showToast('همگام‌سازی با موفقیت پایان یافت.', 'success');
                     router.reload();
                     onClose();
                 }, 500);
             }
 
         } catch (error: any) {
-            alert('خطا در ارتباط با سرور: ' + (error.response?.data?.message || error.message));
+            showToast('خطا در ارتباط با سرور: ' + (error.response?.data?.message || error.message));
         } finally {
             setIsSyncing(false);
         }

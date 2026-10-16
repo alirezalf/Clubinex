@@ -107,6 +107,8 @@ export default function ThemeSettingsPanel({
         root.style.setProperty('--header-text', headerText);
         root.style.setProperty('--header-text-muted', headerTextMuted);
         root.style.setProperty('--header-hover', headerHover);
+        root.style.setProperty('--header-border', `color-mix(in srgb, ${headerText} 12%, transparent)`);
+        root.style.setProperty('--header-shadow', '0 4px 20px rgba(15,23,42,0.06)');
 
         root.style.setProperty('--radius-xl', data.radius_size as string);
         root.style.setProperty('--radius-2xl', `calc(${data.radius_size} + 0.25rem)`);
@@ -162,6 +164,11 @@ export default function ThemeSettingsPanel({
             sidebar_text: preset.text,
             header_bg: preset.header,
             sidebar_texture: preset.texture,
+            sidebar_hover_bg: preset.hoverBg,
+            sidebar_hover_text: preset.hoverText,
+            card_style: preset.cardStyle,
+            card_shadow: preset.cardShadow,
+            card_opacity: preset.cardOpacity,
         }));
     };
 
@@ -208,6 +215,7 @@ export default function ThemeSettingsPanel({
                     <ThemePresets
                         currentPrimary={data.primary_color as string}
                         currentSidebar={data.sidebar_bg as string}
+                        currentCardStyle={data.card_style as string}
                         onSelect={handlePresetSelect}
                     />
 

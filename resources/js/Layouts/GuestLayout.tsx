@@ -8,6 +8,7 @@ import {
 import type { PropsWithChildren } from 'react';
 import React, { useEffect, useState, useRef } from 'react';
 import type { PageProps } from '@/types';
+import ToastContainer from '@/Components/Dashboard/ToastContainer';
 
 /* ==================================================================
    ⚡ استایل‌های سراسری گرادیانت متحرک
@@ -688,6 +689,7 @@ export default function GuestLayout({ children }: PropsWithChildren) {
                 ></span>
                 <ArrowUp size={20} className="relative" />
             </button>
+            <ToastContainer />
         </div>
     );
 }

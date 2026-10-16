@@ -6,6 +6,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import DashboardLayout from '@/Layouts/DashboardLayout';
 import type { PageProps } from '@/types';
 import { http as axios } from '@/Utils/http';
+import { showToast } from '@/Utils/toast';
 
 const PersianDatePicker = React.lazy(() => import('@/Components/PersianDatePicker'));
 
@@ -119,7 +120,7 @@ export default function DynamicReports({ entities }: Props) {
 
     const fetchReport = async (page = 1) => {
         if (selectedFields.length === 0) {
-            alert('لطفاً حداقل یک فیلد را انتخاب کنید.');
+            showToast('لطفاً حداقل یک فیلد را انتخاب کنید.', 'warning');
             return;
         }
 
@@ -158,7 +159,7 @@ export default function DynamicReports({ entities }: Props) {
         } catch (error: any) {
             console.error('Error fetching report:', error);
             const msg = error.response?.data?.error || error.response?.data?.message || 'خطا در دریافت اطلاعات.';
-            alert(msg);
+            showToast(msg);
         } finally {
             setLoading(false);
         }

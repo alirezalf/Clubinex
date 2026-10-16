@@ -2,16 +2,26 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Morilog\Jalali\Jalalian;
 
 class Ticket extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['user_id', 'assigned_to', 'subject', 'department', 'priority', 'status'];
+    protected $fillable = [
+        'user_id',
+        'assigned_to',
+        'subject',
+        'department',
+        'priority',
+        'status',
+        'requester_name',
+        'requester_email',
+        'live_chat_conversation_id',
+    ];
 
     public function user()
     {
@@ -28,6 +38,11 @@ class Ticket extends Model
         return $this->hasMany(TicketMessage::class);
     }
 
+    public function liveChatConversation()
+    {
+        return $this->belongsTo(LiveChatConversation::class);
+    }
+
     public function getCreatedAtJalaliAttribute()
     {
         return Jalalian::fromDateTime($this->created_at)->format('Y/m/d H:i');
@@ -40,8 +55,9 @@ class Ticket extends Model
             'pending' => 'در حال بررسی', // وضعیت جدید
             'answered' => 'پاسخ داده شده',
             'customer_reply' => 'پاسخ مشتری',
-            'closed' => 'بسته شده'
+            'closed' => 'بسته شده',
         ];
+
         return $statuses[$this->status] ?? $this->status;
     }
 }

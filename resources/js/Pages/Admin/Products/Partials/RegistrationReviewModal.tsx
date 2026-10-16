@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { X, CheckCircle, XCircle, Loader2, ZoomIn, FileText, User } from 'lucide-react';
 import React, { useState } from 'react';
+import { showToast } from '@/Utils/toast';
 
 interface Props {
     isOpen: boolean;
@@ -20,7 +21,7 @@ export default function RegistrationReviewModal({ isOpen, onClose, registration 
 
     const handleSubmit = (status: 'approved' | 'rejected') => {
         if (status === 'rejected' && !data.admin_note) {
-            alert('لطفاً دلیل رد درخواست را در یادداشت بنویسید.');
+            showToast('لطفاً دلیل رد درخواست را در یادداشت بنویسید.', 'warning');
             return;
         }
 

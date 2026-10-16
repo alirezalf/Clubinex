@@ -70,6 +70,15 @@ export default function SidebarStyles() {
                 background-size: 20px 20px;
             }
 
+            :root[data-sidebar-texture="hex"] .sidebar-texture {
+                background-image:
+                    linear-gradient(30deg, currentColor 12%, transparent 12.5%, transparent 87%, currentColor 87.5%, currentColor),
+                    linear-gradient(150deg, currentColor 12%, transparent 12.5%, transparent 87%, currentColor 87.5%, currentColor),
+                    linear-gradient(30deg, currentColor 12%, transparent 12.5%, transparent 87%, currentColor 87.5%, currentColor);
+                background-position: 0 0, 0 0, 12px 21px;
+                background-size: 24px 42px;
+            }
+
             :root[data-sidebar-texture="waves"] .sidebar-texture {
                 background: radial-gradient(circle at 100% 50%, transparent 20%, currentColor 21%, currentColor 34%, transparent 35%, transparent),
                             radial-gradient(circle at 0% 50%, transparent 20%, currentColor 21%, currentColor 34%, transparent 35%, transparent) 0 -50px;
