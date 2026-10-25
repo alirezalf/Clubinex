@@ -17,37 +17,58 @@ export default function Pagination({ links, className = '' }: PaginationProps) {
     return (
         <div className={`flex flex-wrap justify-center gap-1 mt-6 ${className}`}>
             {links.map((link, key) => {
-                const label = link.label;
+                const isFirst = key === 0;
+                const isLast = key === links.length - 1;
 
-                // Replace text labels with icons if needed
-                if (label.includes('Previous')) {
+                // ---- دکمه‌ی Previous (اولین لینک) ----
+                if (isFirst) {
                     return link.url ? (
                         <Link
                             key={key}
                             href={link.url}
                             preserveState
                             preserveScroll
+                            aria-label="Previous"
                             className="p-2 rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 transition"
                         >
                             <ChevronRight size={16} />
                         </Link>
-                    ) : null;
+                    ) : (
+                        <span
+                            key={key}
+                            aria-disabled="true"
+                            className="p-2 rounded-lg border border-gray-100 text-gray-300 cursor-not-allowed"
+                        >
+                            <ChevronRight size={16} />
+                        </span>
+                    );
                 }
 
-                if (label.includes('Next')) {
+                // ---- دکمه‌ی Next (آخرین لینک) ----
+                if (isLast) {
                     return link.url ? (
                         <Link
                             key={key}
                             href={link.url}
                             preserveState
                             preserveScroll
+                            aria-label="Next"
                             className="p-2 rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 transition"
                         >
                             <ChevronLeft size={16} />
                         </Link>
-                    ) : null;
+                    ) : (
+                        <span
+                            key={key}
+                            aria-disabled="true"
+                            className="p-2 rounded-lg border border-gray-100 text-gray-300 cursor-not-allowed"
+                        >
+                            <ChevronLeft size={16} />
+                        </span>
+                    );
                 }
 
+                // ---- شماره‌ی صفحه ----
                 return link.url ? (
                     <Link
                         key={key}
@@ -59,13 +80,13 @@ export default function Pagination({ links, className = '' }: PaginationProps) {
                                 ? 'bg-primary-600 text-white shadow-md shadow-primary-500/30'
                                 : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
                         }`}
-                        dangerouslySetInnerHTML={{ __html: label }}
+                        dangerouslySetInnerHTML={{ __html: link.label }}
                     />
                 ) : (
                     <span
                         key={key}
                         className="px-3 py-1.5 min-w-[32px] text-center rounded-lg text-sm text-gray-400 border border-transparent"
-                        dangerouslySetInnerHTML={{ __html: label }}
+                        dangerouslySetInnerHTML={{ __html: link.label }}
                     />
                 );
             })}

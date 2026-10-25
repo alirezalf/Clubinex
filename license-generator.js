@@ -79,6 +79,51 @@ async function askQuestion(query) {
 }
 
 async function main() {
+    if (process.argv.some(arg => arg === '--help' || arg === '-h')) {
+        console.log(`
+CLUBINEX OFFLINE LICENSE GENERATOR
+==================================
+
+ISSUE A LICENSE
+  Type "node license-generator.js"
+    Starts the interactive license generator.
+   and then Enter the client name,
+   and Copy the Machine ID that shown in the admin panel,
+   and Entera license duration from 1 to 120 months.
+   Then choose which modules to enable:
+      1 = enabled (default)
+      0 = disabled
+
+GENERATE A SIGNING KEY
+  node license-generator.js --generate-key
+    Creates a new 2048-bit RSA key pair. The command refuses to overwrite an
+    existing private key. After key generation:
+      1. Keep the private key in a secure location.
+      2. Replace the public key in app/Services/LicenseService.php.
+      3. Deploy the updated application.
+      4. Reissue licenses. Licenses signed with the previous key will no longer
+         be valid.
+
+PRIVATE KEY
+  Default:
+    ${PRIVATE_KEY_PATH}
+
+  To use a different path in PowerShell:
+    $env:LICENSE_PRIVATE_KEY_PATH = "D:\\path\\to\\license-signing-private.pem"
+    node license-generator.js
+
+SECURITY
+  Never commit the private key or copy it to a production server or customer
+  installation. The production application only needs the matching public key.
+
+HELP
+  node license-generator.js --help
+  node license-generator.js -h
+`);
+        rl?.close();
+        return;
+    }
+
     if (process.argv.includes('--generate-key')) {
         if (fs.existsSync(PRIVATE_KEY_PATH)) {
             console.error(`Refusing to overwrite existing key: ${PRIVATE_KEY_PATH}`);
@@ -171,13 +216,15 @@ async function main() {
         modules[mod] = res !== '0';
     }
 
-    const expTimestamp = Math.floor(Date.now() / 1000) + (months * 30 * 24 * 60 * 60);
+    const now = new Date();
+    const issuedAt = Math.floor(now.getTime() / 1000);
+    now.setMonth(now.getMonth() + months);
 
     const payload = {
         client_name: answers.client_name,
         machine_id: answers.machine_id,
-        exp: expTimestamp,
-        iat: Math.floor(Date.now() / 1000),
+        exp: Math.floor(now.getTime() / 1000),
+        iat: issuedAt,
         iss: "Clubinex_License_Server",
         modules: modules
     };

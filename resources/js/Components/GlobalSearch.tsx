@@ -164,7 +164,7 @@ export default function GlobalSearch({ isAdmin, className }: Props) {
                                 setSearchType(e.target.value as any)
                             }
                             className={clsx(
-                                'peer relative cursor-pointer appearance-none rounded-xl border py-3 pr-8 pl-3 text-xs font-bold transition-all duration-300 outline-none',
+                                'peer relative cursor-pointer appearance-none rounded-xl border py-3.5 pr-8 pl-5 text-xs font-bold transition-all duration-300 outline-none',
                                 isFocused
                                     ? 'border-amber-500 shadow-md shadow-amber-500/10'
                                     : 'border-[var(--header-border)] hover:border-amber-500/50',
@@ -203,7 +203,7 @@ export default function GlobalSearch({ isAdmin, className }: Props) {
                         {/* فلش کوچک سمت چپ */}
                         <ChevronRight
                             size={12}
-                            className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 rotate-90 text-[var(--header-text-muted)]"
+                            className="pointer-events-none absolute top-1/2 left-1 -translate-y-1/2 rotate-90 text-[var(--header-text-muted)]"
                         />
                     </div>
                 )}
