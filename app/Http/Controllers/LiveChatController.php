@@ -33,6 +33,11 @@ class LiveChatController extends Controller
             'welcome_message' => SystemSetting::getValue('live_chat', 'live_chat_welcome', 'سلام! چطور می‌توانیم کمکتان کنیم؟'),
             'offline_message' => SystemSetting::getValue('live_chat', 'live_chat_offline_message', 'در حال حاضر پاسخ‌گو آنلاین نیست؛ پیام شما ثبت می‌شود.'),
             'icon' => SystemSetting::getValue('live_chat', 'live_chat_icon', 'bubble'),
+            'icon_size' => max(44, min(80, (int) SystemSetting::getValue('live_chat', 'live_chat_icon_size', 56))),
+            'position' => in_array(SystemSetting::getValue('live_chat', 'live_chat_position', 'bottom-left'), ['bottom-left', 'bottom-right'], true)
+                ? SystemSetting::getValue('live_chat', 'live_chat_position', 'bottom-left')
+                : 'bottom-left',
+            'horizontal_offset' => max(0, min(120, (int) SystemSetting::getValue('live_chat', 'live_chat_horizontal_offset', 20))),
             'color' => SystemSetting::getValue('theme', 'primary_color', '#0284c7'),
             'authenticated' => request()->user() !== null,
             'available_now' => $this->isAvailableNow(),

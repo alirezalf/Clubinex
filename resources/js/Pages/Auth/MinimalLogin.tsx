@@ -22,7 +22,6 @@ export default function MinimalLogin({ mode, setMode, captchaUrl, refreshCaptcha
         setMounted(true);
     }, []);
 
-    const primaryColor = settings.login_btn_bg || '#6366f1';
     const textColor = settings.login_title_color || '#1e293b';
 
     const getBgStyle = () => {
@@ -71,9 +70,10 @@ export default function MinimalLogin({ mode, setMode, captchaUrl, refreshCaptcha
 
             {/* Main Card */}
             <div className={clsx(
-                "w-full max-w-[440px] bg-white/90 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/60 transition-all duration-700 transform relative z-10 flex flex-col max-h-[96vh] overflow-y-auto",
+                "login-card w-full max-w-[440px] rounded-3xl shadow-2xl border border-white/60 transition-all duration-700 transform relative z-10 flex flex-col max-h-[96vh] overflow-y-auto",
+                settings.login_card_glass === '1' || settings.login_card_glass === true ? "backdrop-blur-2xl" : "",
                 mounted ? "translate-y-0 opacity-100 scale-100" : "translate-y-12 opacity-0 scale-95"
-            )}>
+            )} style={{ backgroundColor: settings.login_card_bg || 'rgba(255,255,255,0.94)' }}>
                 {/* Decorative Top Bar */}
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-1 bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 rounded-full mt-3" />
 
@@ -89,19 +89,19 @@ export default function MinimalLogin({ mode, setMode, captchaUrl, refreshCaptcha
                         )}
                     </div>
 
-                    <h1 className="text-xl lg:text-2xl font-bold tracking-tight mb-1 bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent" style={{ color: textColor }}>
+                    <h1 className="text-xl lg:text-2xl font-bold tracking-tight mb-1" style={{ color: textColor }}>
                         {mode === 'register' ? 'به خانواده ما بپیوندید' : (settings.login_title || 'خوش آمدید')}
                     </h1>
 
-                    <p className="text-sm text-gray-500 font-medium">
+                    <p className="text-sm font-medium" style={{ color: settings.login_subtitle_color || '#6b7280' }}>
                         {mode === 'register' ? 'چند ثانیه تا عضویت شما فاصله است' : (settings.login_subtitle || 'لطفاً روش ورود خود را انتخاب کنید')}
                     </p>
                 </div>
 
                 {/* Modern Tabs - Pill Design */}
                 <div className="px-6 mb-4">
-                    <div className="bg-gray-100/80 backdrop-blur-sm rounded-2xl p-1.5">
-                        <div className="grid grid-cols-3 gap-1">
+                        <div className="rounded-2xl p-1.5" style={{ backgroundColor: settings.login_tab_container_bg || '#f1f5f9' }}>
+                        <div className="grid grid-cols-3 gap-1" style={{ backgroundColor: settings.login_tab_container_bg || undefined }}>
                             {tabs.map((tab) => (
                                 <button
                                     key={tab.id}
@@ -114,6 +114,7 @@ export default function MinimalLogin({ mode, setMode, captchaUrl, refreshCaptcha
                                             ? "bg-white shadow-lg shadow-indigo-500/10"
                                             : "hover:bg-white/50"
                                     )}
+                                    style={mode === tab.id ? { backgroundColor: settings.login_tab_active_bg || '#ffffff' } : undefined}
                                 >
                                     <div className="flex flex-col items-center gap-1">
                                         <tab.icon
@@ -124,11 +125,12 @@ export default function MinimalLogin({ mode, setMode, captchaUrl, refreshCaptcha
                                                     ? "text-indigo-600 scale-110"
                                                     : "text-gray-500 group-hover:text-indigo-500 group-hover:scale-105"
                                             )}
+                                            style={{ color: mode === tab.id ? (settings.login_tab_active_text || '#4f46e5') : (settings.login_tab_inactive_text || '#6b7280') }}
                                         />
                                         <span className={clsx(
                                             "text-[11px] font-semibold transition-colors",
                                             mode === tab.id ? "text-gray-800" : "text-gray-500 group-hover:text-gray-700"
-                                        )}>
+                                        )} style={{ color: mode === tab.id ? (settings.login_tab_active_text || '#4f46e5') : (settings.login_tab_inactive_text || '#6b7280') }}>
                                             {tab.label}
                                         </span>
                                     </div>
@@ -189,7 +191,7 @@ export default function MinimalLogin({ mode, setMode, captchaUrl, refreshCaptcha
 
                 {/* Footer */}
                 <div className="px-6 pb-5 pt-3 sm:pt-0 text-center">
-                    <p className="text-[9px] text-gray-400 font-medium tracking-wider uppercase">
+                    <p className="text-[9px] font-medium tracking-wider uppercase" style={{ color: settings.login_copyright_color || '#9ca3af' }}>
                         {settings.login_copyright || 'DESIGNED WITH ❤️ BY CLUBINEX'}
                     </p>
                 </div>

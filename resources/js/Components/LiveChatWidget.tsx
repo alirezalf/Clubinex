@@ -240,9 +240,12 @@ export default function LiveChatWidget() {
 
     const Icon = config.icon === 'headset' ? Headphones : config.icon === 'sparkles' ? Sparkles : MessageCircle;
     const buttonStyle = { backgroundColor: config.color } as React.CSSProperties;
+    const horizontalPosition = config.position === 'bottom-right'
+        ? { right: `${config.horizontal_offset}px` }
+        : { left: `${config.horizontal_offset}px` };
 
     return (
-        <div className="fixed bottom-5 left-5 z-[100] font-sans" dir="rtl">
+        <div className="fixed z-[100] font-sans" dir="rtl" style={{ ...horizontalPosition, bottom: '20px' }}>
             {open && (
                 <section className="mb-3 flex h-[min(620px,calc(100dvh-110px))] w-[min(390px,calc(100vw-32px))] flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-2xl">
                     <header className="flex items-center justify-between px-5 py-4 text-white" style={buttonStyle}>
@@ -404,10 +407,10 @@ export default function LiveChatWidget() {
                 onClick={() => setOpen(value => !value)}
                 aria-label={config.title}
                 aria-expanded={open}
-                className="relative flex h-14 w-14 items-center justify-center rounded-full text-white shadow-lg transition hover:scale-105 focus:outline-none focus:ring-4 focus:ring-primary-200"
-                style={buttonStyle}
+                className="relative flex items-center justify-center rounded-full text-white shadow-lg transition hover:scale-105 focus:outline-none focus:ring-4 focus:ring-primary-200"
+                style={{ ...buttonStyle, width: `${config.icon_size}px`, height: `${config.icon_size}px` }}
             >
-                <Icon size={25} />
+                <Icon size={Math.round(config.icon_size * 0.45)} />
                 {!open && <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-400" />}
             </button>
         </div>

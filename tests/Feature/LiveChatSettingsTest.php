@@ -73,3 +73,43 @@ test('admin settings save configurable SLA, assignment, internal-note, and reply
         ->and(SystemSetting::getValue('live_chat', 'live_chat_internal_notes_enabled'))->toBe('0')
         ->and(SystemSetting::getValue('live_chat', 'live_chat_saved_replies'))->toEqual($savedReplies);
 });
+
+test('live chat widget appearance settings are saved and exposed by the public configuration', function () {
+    $admin = User::factory()->create();
+    $admin->assignRole(Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']));
+
+    $this->actingAs($admin)->post(route('admin.settings.update'), [
+        'live_chat_icon_size' => '72',
+        'live_chat_position' => 'bottom-right',
+        'live_chat_horizontal_offset' => '36',
+    ])->assertRedirect();
+
+    expect(SystemSetting::getValue('live_chat', 'live_chat_icon_size'))->toBe('72')
+        ->and(SystemSetting::getValue('live_chat', 'live_chat_position'))->toBe('bottom-right')
+        ->and(SystemSetting::getValue('live_chat', 'live_chat_horizontal_offset'))->toBe('36');
+
+    SystemSetting::setValue('modules', 'enable_live_chat', '1');
+    SystemSetting::setValue('live_chat', 'live_chat_enabled', '1');
+    $this->getJson(route('live-chat.config'))
+        ->assertOk()
+        ->assertJsonPath('icon_size', 72)
+        ->assertJsonPath('position', 'bottom-right')
+        ->assertJsonPath('horizontal_offset', 36);
+});
+
+test('live chat widget appearance settings enforce safe bounds', function () {
+    $admin = User::factory()->create();
+    $admin->assignRole(Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']));
+
+    $this->actingAs($admin)->from(route('admin.settings', ['tab' => 'live_chat']))
+        ->post(route('admin.settings.update'), [
+            'live_chat_icon_size' => '200',
+            'live_chat_position' => 'center',
+            'live_chat_horizontal_offset' => '-1',
+        ])
+        ->assertSessionHasErrors([
+            'live_chat_icon_size',
+            'live_chat_position',
+            'live_chat_horizontal_offset',
+        ]);
+});

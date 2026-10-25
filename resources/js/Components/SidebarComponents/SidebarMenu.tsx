@@ -17,14 +17,13 @@ interface MenuItem {
 
 interface Props {
     isCollapsed: boolean;
-    setIsOpen: (open: boolean) => void;
     menuGroups: { id: string, title: string, icon?: any, items: MenuItem[] }[];
     adminItems: MenuItem[];
     isAdmin: boolean;
     searchTerm: string;
 }
 
-export default function SidebarMenu({ isCollapsed, setIsOpen, menuGroups, adminItems, isAdmin, searchTerm }: Props) {
+export default function SidebarMenu({ isCollapsed, menuGroups, adminItems, isAdmin, searchTerm }: Props) {
     const { url } = usePage<any>();
     const { modules, auth } = usePage<any>().props;
     const permissions: string[] = auth?.user?.permissions || [];
@@ -127,6 +126,9 @@ export default function SidebarMenu({ isCollapsed, setIsOpen, menuGroups, adminI
                 newExpanded[group.id] = true;
             }
         });
+        if (url.includes('/admin/live-chat')) {
+            newExpanded.support = true;
+        }
 
         // Admin active check
         const hasAdminActive = adminItems.some(i => checkItem(i));
@@ -296,7 +298,6 @@ export default function SidebarMenu({ isCollapsed, setIsOpen, menuGroups, adminI
                 ) : (
                     <Link
                         href={item.href}
-                        onClick={() => setIsOpen(false)}
                         onMouseEnter={() => setHoveredItem(item.name)}
                         onMouseLeave={() => setHoveredItem(null)}
                         className={clsx(
@@ -327,7 +328,7 @@ export default function SidebarMenu({ isCollapsed, setIsOpen, menuGroups, adminI
                     )}>
                         <div className="overflow-hidden">
                             <div className="pl-2 pr-4 space-y-1 mt-1 border-r-2 border-red-100 pb-1">
-                                {item.subItems!.filter(si => {
+                                {filterItems(item.subItems!).filter(si => {
                                     if (!searchTerm) return true;
                                     const parentMatches = item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                                                           (item.description && item.description.toLowerCase().includes(searchTerm.toLowerCase()));
@@ -374,16 +375,12 @@ export default function SidebarMenu({ isCollapsed, setIsOpen, menuGroups, adminI
                 </div>
             )}
 
-            {showLiveChatLink && (
-                <div className="mb-3 rounded-xl border border-violet-100 bg-violet-50/60 p-2">
-                    <p className="mb-1 px-2 text-[10px] font-bold text-violet-600">پشتیبانی سریع</p>
-                    {renderItem(liveChatItem, isAdmin)}
-                </div>
-            )}
-
             {/* گروه‌های منو */}
             {menuGroups.map((group, index) => {
-                const items = filterItems(group.items);
+                const groupItems = group.id === 'support' && showLiveChatLink
+                    ? [...group.items, liveChatItem]
+                    : group.items;
+                const items = filterItems(groupItems);
                 if (items.length === 0) return null;
                 const isExpanded = isCollapsed ? true : expandedGroups[group.id] === true; // Default closed
                 const groupHasActive = items.some(i => isActive(i.href));

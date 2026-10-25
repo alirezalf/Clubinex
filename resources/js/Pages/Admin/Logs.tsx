@@ -30,7 +30,7 @@ const SEVERITIES = [
     { value: 'critical', label: 'بحرانی' },
 ];
 
-export default function AdminLogs({ logs, filters }: any) {
+export default function AdminLogs({ logs, filters, filterApplied = false }: any) {
     const [search, setSearch] = useState(filters?.search || '');
     const [date, setDate] = useState(filters?.date || '');
     const [hour, setHour] = useState(filters?.hour ?? '');
@@ -158,7 +158,11 @@ export default function AdminLogs({ logs, filters }: any) {
                 </form>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            {!filterApplied ? (
+                <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center text-sm text-gray-500">
+                    برای مشاهده گزارش‌ها، حداقل یک فیلتر را انتخاب و اعمال کنید.
+                </div>
+            ) : <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm text-right">
                         <thead className="bg-gray-50 text-gray-500">
@@ -172,7 +176,7 @@ export default function AdminLogs({ logs, filters }: any) {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
-                            {logs.data.map((log: any) => (
+                            {(logs?.data || []).map((log: any) => (
                                 <tr key={log.id} className="hover:bg-gray-50 transition">
                                     <td className="px-6 py-4 text-center text-gray-400 font-mono">{log.id}</td>
                                     <td className="px-6 py-4 font-bold">
@@ -222,10 +226,11 @@ export default function AdminLogs({ logs, filters }: any) {
                         </tbody>
                     </table>
                 </div>
-                {logs.data.length === 0 && <div className="p-12 text-center text-gray-400">هیچ فعالیتی با این مشخصات یافت نشد.</div>}
+                {logs?.data?.length === 0 && <div className="p-12 text-center text-gray-400">هیچ فعالیتی با این مشخصات یافت نشد.</div>}
             </div>
             
-            <Pagination links={logs.links} />
+            }
+            {filterApplied && logs && <Pagination links={logs.links} />}
         </DashboardLayout>
     );
 }

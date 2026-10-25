@@ -16,6 +16,7 @@ interface ClassicLoginProps {
 
 export default function ClassicLogin({ mode, setMode, captchaUrl, refreshCaptcha, settings }: ClassicLoginProps) {
     const isReversed = settings.login_layout_reversed === '1' || settings.login_layout_reversed === true;
+    const isGlass = settings.login_card_glass === '1' || settings.login_card_glass === true;
 
     // Background Styles
     const getBgStyle = (side: 'left' | 'right') => {
@@ -62,7 +63,10 @@ export default function ClassicLogin({ mode, setMode, captchaUrl, refreshCaptcha
 
                 {/* Flat Card */}
                 <div
-                    className="w-full max-w-[380px] rounded-2xl border border-gray-100 p-6 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.03)] transition-all duration-300 relative z-10"
+                    className={clsx(
+                        "login-card w-full max-w-[380px] rounded-2xl p-6 transition-all duration-300 relative z-10",
+                        isGlass ? "border border-white/60 backdrop-blur-xl shadow-xl" : "border border-gray-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.03)]"
+                    )}
                     style={{ backgroundColor: settings.login_card_bg || '#ffffff' }}
                 >
                     <div className="text-center mb-6">

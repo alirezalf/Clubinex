@@ -46,7 +46,6 @@ export default function Sidebar({ isOpen, setIsOpen, isCollapsed, onOpenThemePan
                     "fixed inset-0 bg-black/60 z-[99] lg:hidden backdrop-blur-sm transition-all duration-300",
                     isOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
                 )}
-                onClick={() => setIsOpen(false)}
             />
 
             <aside
@@ -161,7 +160,6 @@ export default function Sidebar({ isOpen, setIsOpen, isCollapsed, onOpenThemePan
 
                     <SidebarMenu
                         isCollapsed={false}
-                        setIsOpen={setIsOpen}
                         menuGroups={menuGroups}
                         adminItems={allAdminItems}
                         isAdmin={isAdmin}

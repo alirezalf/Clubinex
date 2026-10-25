@@ -133,7 +133,7 @@ export default function DashboardLayout({ children, breadcrumbs }: DashboardLayo
             )}>
                 <Header
                     auth={auth}
-                    toggleSidebar={() => setIsSidebarOpen(true)}
+                    toggleSidebar={() => setIsSidebarOpen(open => !open)}
                     isSidebarCollapsed={isSidebarCollapsed}
                     toggleSidebarVisibility={() => {
                         const newVal = !isSidebarCollapsed;

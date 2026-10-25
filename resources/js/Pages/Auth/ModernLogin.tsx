@@ -280,7 +280,7 @@ export default function ModernLogin({ mode, setMode, captchaUrl, refreshCaptcha,
                     isGlass
                         ? "bg-white/80 backdrop-blur-xl border border-white max-h-[95vh] overflow-y-auto shadow-[0_8px_40px_rgb(0,0,0,0.04)]"
                         : "bg-white border border-slate-100 max-h-[95vh] overflow-y-auto shadow-2xl shadow-slate-200/40"
-                )}>
+                )} style={{ backgroundColor: settings.login_card_bg || (isGlass ? 'rgba(255,255,255,0.8)' : '#ffffff') }}>
                     {/* Logo & Header */}
                     <div className="text-center mb-8">
                         <div className="inline-flex items-center justify-center mb-5 group perspective">

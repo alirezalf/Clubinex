@@ -27,6 +27,9 @@ export interface LiveChatConfig {
     welcome_message: string;
     offline_message: string;
     icon: 'bubble' | 'headset' | 'sparkles';
+    icon_size: number;
+    position: 'bottom-left' | 'bottom-right';
+    horizontal_offset: number;
     color: string;
     available_now: boolean;
     authenticated: boolean;

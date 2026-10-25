@@ -1,11 +1,10 @@
 
 import { Head, useForm, router, usePage } from '@inertiajs/react';
 import clsx from 'clsx';
-import { Save, Globe, Smartphone, Palette, Share2, Phone, Mail, BellRing, Code, ShoppingBag, Headphones, Shield, User as UserIcon, MessageSquare, CreditCard, Package, SlidersHorizontal } from 'lucide-react';
-import React, { useState, useMemo } from 'react';
+import { Save, Globe, Smartphone, Palette, Mail, BellRing, Code, ShoppingBag, Headphones, Shield, User as UserIcon, MessageSquare, CreditCard, Package, SlidersHorizontal } from 'lucide-react';
+import React, { useEffect, useState, useMemo } from 'react';
 
 // Import Components
-import ContactSettings from '@/Components/Admin/Settings/ContactSettings';
 import EmailSettings from '@/Components/Admin/Settings/EmailSettings';
 import EmailThemesManager from '@/Components/Admin/Settings/EmailThemes';
 import GeneralSettings from '@/Components/Admin/Settings/GeneralSettings';
@@ -16,7 +15,6 @@ import PaymentSettings from '@/Components/Admin/Settings/PaymentSettings';
 import SecuritySettings from '@/Components/Admin/Settings/SecuritySettings';
 import SmsSettings from '@/Components/Admin/Settings/SmsSettings';
 import SmsTemplatesManager from '@/Components/Admin/Settings/SmsTemplatesManager';
-import SocialSettings from '@/Components/Admin/Settings/SocialSettings';
 import SystemToolsSettings from '@/Components/Admin/Settings/SystemToolsSettings';
 import ThemeCustomizer from '@/Components/Admin/Settings/ThemeCustomizer';
 import QuickAccessSettings from '@/Components/Admin/Settings/QuickAccessSettings';
@@ -83,22 +81,26 @@ const TABS = [
     { id: 'login', label: 'تنظیمات ورود', icon: UserIcon }, // New Tab
     { id: 'security', label: 'امنیت', icon: Shield },
     { id: 'payment', label: 'تنظیمات درگاه', icon: CreditCard }, // Payment tab
-    { id: 'contact', label: 'اطلاعات تماس', icon: Phone },
-    { id: 'social', label: 'شبکه‌های اجتماعی', icon: Share2 },
     { id: 'sms', label: 'تنظیمات پیامک', icon: Smartphone },
-    { id: 'sms_templates', label: 'قالب‌های پیامک', icon: MessageSquare },
     { id: 'email', label: 'تنظیمات ایمیل', icon: Mail },
     { id: 'support', label: 'تیکت و پشتیبانی', icon: Headphones },
     { id: 'live_chat', label: 'گفت‌وگوی آنلاین', icon: MessageSquare },
     { id: 'wordpress', label: 'فروشگاه (WordPress)', icon: ShoppingBag },
-    { id: 'email_themes', label: 'قالب‌های ایمیل', icon: Code },
     { id: 'system_tools', label: 'ابزارهای سیستم', icon: Code },
     { id: 'templates', label: 'تنظیمات رویدادها', icon: BellRing },
 ];
 
 export default function AdminSettings({ settings, notificationTemplates, emailThemes = [], smsTemplates = [], admins = [], roles = [], liveChatDepartments = [] }: SettingsProps) {
-    const { themeSettings, activeTab: serverActiveTab, modules } = usePage<PageProps<{ themeSettings: any, activeTab: string }>>().props;
+    const { themeSettings, activeTab: serverActiveTab, activeSubTab: serverActiveSubTab, modules } = usePage<PageProps<{ themeSettings: any, activeTab: string, activeSubTab?: string }>>().props;
     const activeTab = serverActiveTab || 'general';
+    const [smsSection, setSmsSection] = useState<'settings' | 'templates'>(serverActiveSubTab === 'templates' ? 'templates' : 'settings');
+    const [emailSection, setEmailSection] = useState<'settings' | 'templates'>(serverActiveSubTab === 'templates' ? 'templates' : 'settings');
+
+    useEffect(() => {
+        const section = serverActiveSubTab === 'templates' ? 'templates' : 'settings';
+        setSmsSection(section);
+        setEmailSection(section);
+    }, [activeTab, serverActiveSubTab]);
 
     // Helper to extract values safely
     const getSettingValue = (group: string, key: string, defaultVal: any) => {
@@ -206,6 +208,9 @@ export default function AdminSettings({ settings, notificationTemplates, emailTh
         telegram: getSettingValue('social', 'telegram', ''),
         whatsapp: getSettingValue('social', 'whatsapp', ''),
         linkedin: getSettingValue('social', 'linkedin', ''),
+        live_chat_icon_size: getSettingValue('live_chat', 'live_chat_icon_size', '56'),
+        live_chat_position: getSettingValue('live_chat', 'live_chat_position', 'bottom-left'),
+        live_chat_horizontal_offset: getSettingValue('live_chat', 'live_chat_horizontal_offset', '20'),
 
         // Payment & Finance
         payment_gateway: getSettingValue('payment', 'payment_gateway', 'zarinpal'),
@@ -299,19 +304,17 @@ export default function AdminSettings({ settings, notificationTemplates, emailTh
 
     // Define fields per tab to prevent overwriting unrelated settings
     const TAB_FIELDS: Record<string, string[]> = {
-        general: ['site_title', 'site_description', 'footer_text', 'meta_keywords', 'og_image', 'app_name', 'support_mobile', 'author', 'app_version', 'app_description'],
+        general: ['site_title', 'site_description', 'footer_text', 'meta_keywords', 'og_image', 'app_name', 'support_mobile', 'author', 'app_version', 'app_description', 'admin_mobile', 'support_email', 'address', 'instagram', 'telegram', 'whatsapp', 'linkedin'],
         modules: ['license_key', 'enable_clubs', 'enable_lucky_wheel', 'enable_products', 'enable_rewards', 'enable_wallet', 'enable_referrals', 'enable_surveys', 'enable_tickets', 'enable_reports', 'enable_live_chat', 'enable_live_chat_departments'],
         theme: ['primary_color', 'sidebar_bg', 'sidebar_text', 'sidebar_hover_bg', 'sidebar_hover_text', 'sidebar_texture', 'header_bg', 'radius_size', 'card_style', 'card_shadow', 'card_opacity', 'sidebar_collapsed', 'reset_personal_theme', 'logo_url', 'favicon_url'],
         quick_access: ['quick_access_items'],
         login: ['login_theme', 'login_layout_reversed', 'login_left_bg_type', 'login_left_image', 'login_left_color', 'login_left_gradient', 'login_right_bg_type', 'login_right_image', 'login_right_color', 'login_right_gradient', 'login_title', 'login_subtitle', 'login_copyright', 'login_slogan_title', 'login_slogan_text', 'login_logo', 'login_title_color', 'login_subtitle_color', 'login_slogan_color', 'login_copyright_color', 'login_btn_bg', 'login_btn_text', 'login_card_bg', 'login_tab_active_bg', 'login_tab_active_text', 'login_tab_inactive_text', 'login_tab_container_bg', 'login_card_glass'],
-        contact: ['admin_mobile', 'support_email', 'address'],
-        social: ['instagram', 'telegram', 'whatsapp', 'linkedin'],
         payment: ['payment_gateway', 'payment_merchant_id', 'payment_username', 'payment_password', 'payment_api_key', 'payment_sandbox', 'currency', 'point_to_currency_rate', 'allow_points_to_wallet', 'allow_wallet_to_points'],
         sms: ['sms_provider', 'sms_sender', 'sms_api_key', 'sms_username', 'sms_password', 'resend_interval', 'sms_ir_template_id', 'sms_ir_parameter_name'],
         email: ['mail_host', 'mail_port', 'mail_username', 'mail_password', 'mail_from_address', 'mail_from_name'],
         wordpress: ['wp_url', 'wp_consumer_key', 'wp_consumer_secret'],
         support: ['ticket_auto_close_hours', 'support_agents'],
-        live_chat: ['live_chat_enabled', 'live_chat_title', 'live_chat_welcome', 'live_chat_offline_message', 'live_chat_icon', 'live_chat_hours_enabled', 'live_chat_start_time', 'live_chat_end_time', 'live_chat_available_days', 'live_chat_schedule', 'live_chat_max_file_size_mb', 'live_chat_allowed_extensions', 'live_chat_sla_enabled', 'live_chat_sla_business_hours_only', 'live_chat_sla_first_response_minutes', 'live_chat_sla_resolution_hours', 'live_chat_sla_warning_percent', 'live_chat_auto_assignment_enabled', 'live_chat_assignment_strategy', 'live_chat_internal_notes_enabled', 'live_chat_saved_replies', 'support_agents'],
+        live_chat: ['live_chat_enabled', 'live_chat_title', 'live_chat_welcome', 'live_chat_offline_message', 'live_chat_icon', 'live_chat_icon_size', 'live_chat_position', 'live_chat_horizontal_offset', 'live_chat_hours_enabled', 'live_chat_start_time', 'live_chat_end_time', 'live_chat_available_days', 'live_chat_schedule', 'live_chat_max_file_size_mb', 'live_chat_allowed_extensions', 'live_chat_sla_enabled', 'live_chat_sla_business_hours_only', 'live_chat_sla_first_response_minutes', 'live_chat_sla_resolution_hours', 'live_chat_sla_warning_percent', 'live_chat_auto_assignment_enabled', 'live_chat_assignment_strategy', 'live_chat_internal_notes_enabled', 'live_chat_saved_replies', 'support_agents'],
         security: ['max_login_attempts', 'lockout_time', 'session_timeout', 'captcha_enabled', 'default_role'],
     };
 
@@ -399,10 +402,40 @@ export default function AdminSettings({ settings, notificationTemplates, emailTh
                         <QuickAccessSettings data={data} setData={setData} submit={submit} />
                     ) : activeTab === 'templates' ? (
                         <TemplateEditor templates={notificationTemplates} emailThemes={emailThemes} smsTemplates={smsTemplates} />
-                    ) : activeTab === 'email_themes' ? (
-                        <EmailThemesManager themes={emailThemes} />
-                    ) : activeTab === 'sms_templates' ? (
-                        <SmsTemplatesManager templates={smsTemplates} />
+                    ) : activeTab === 'sms' ? (
+                        <div className="space-y-6">
+                            <div className="flex gap-2 border-b border-gray-100 pb-3">
+                                <button type="button" onClick={() => setSmsSection('settings')} className={`rounded-lg px-4 py-2 text-sm font-semibold ${smsSection === 'settings' ? 'bg-primary-50 text-primary-700' : 'text-gray-500 hover:bg-gray-50'}`}>تنظیمات درگاه</button>
+                                <button type="button" onClick={() => setSmsSection('templates')} className={`rounded-lg px-4 py-2 text-sm font-semibold ${smsSection === 'templates' ? 'bg-primary-50 text-primary-700' : 'text-gray-500 hover:bg-gray-50'}`}>قالب‌های پیامک</button>
+                            </div>
+                            {smsSection === 'templates' ? (
+                                <SmsTemplatesManager templates={smsTemplates} />
+                            ) : (
+                                <form onSubmit={submit} className="space-y-6">
+                                    <SmsSettings data={data} setData={handleSettingChange} />
+                                    <div className="flex justify-end border-t border-gray-100 pt-5">
+                                        <button type="submit" className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-8 py-3 font-bold text-white shadow-lg shadow-primary-500/30 transition hover:bg-primary-700"><Save size={18} />ذخیره تغییرات</button>
+                                    </div>
+                                </form>
+                            )}
+                        </div>
+                    ) : activeTab === 'email' ? (
+                        <div className="space-y-6">
+                            <div className="flex gap-2 border-b border-gray-100 pb-3">
+                                <button type="button" onClick={() => setEmailSection('settings')} className={`rounded-lg px-4 py-2 text-sm font-semibold ${emailSection === 'settings' ? 'bg-primary-50 text-primary-700' : 'text-gray-500 hover:bg-gray-50'}`}>تنظیمات SMTP</button>
+                                <button type="button" onClick={() => setEmailSection('templates')} className={`rounded-lg px-4 py-2 text-sm font-semibold ${emailSection === 'templates' ? 'bg-primary-50 text-primary-700' : 'text-gray-500 hover:bg-gray-50'}`}>قالب‌های ایمیل</button>
+                            </div>
+                            {emailSection === 'templates' ? (
+                                <EmailThemesManager themes={emailThemes} />
+                            ) : (
+                                <form onSubmit={submit} className="space-y-6">
+                                    <EmailSettings data={data} setData={handleSettingChange} emailThemes={emailThemes} />
+                                    <div className="flex justify-end border-t border-gray-100 pt-5">
+                                        <button type="submit" className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-8 py-3 font-bold text-white shadow-lg shadow-primary-500/30 transition hover:bg-primary-700"><Save size={18} />ذخیره تغییرات</button>
+                                    </div>
+                                </form>
+                            )}
+                        </div>
                     ) : (
                         <form onSubmit={submit} className="space-y-6" encType="multipart/form-data">
 
@@ -422,24 +455,8 @@ export default function AdminSettings({ settings, notificationTemplates, emailTh
                                 <LoginSettings data={data} setData={handleSettingChange} />
                             )}
 
-                            {activeTab === 'contact' && (
-                                <ContactSettings data={data} setData={handleSettingChange} />
-                            )}
-
-                            {activeTab === 'social' && (
-                                <SocialSettings data={data} setData={handleSettingChange} />
-                            )}
-
                             {activeTab === 'payment' && (
                                 <PaymentSettings data={data} setData={handleSettingChange} />
-                            )}
-
-                            {activeTab === 'sms' && (
-                                <SmsSettings data={data} setData={handleSettingChange} />
-                            )}
-
-                            {activeTab === 'email' && (
-                                <EmailSettings data={data} setData={handleSettingChange} emailThemes={emailThemes} />
                             )}
 
                             {activeTab === 'support' && (

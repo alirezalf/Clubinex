@@ -2,6 +2,8 @@ import { router } from '@inertiajs/react';
 import { Globe, Image as ImageIcon, Upload, Trash2, Loader2 } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 import { InputGroup } from './SharedInputs';
+import ContactSettings from './ContactSettings';
+import SocialSettings from './SocialSettings';
 
 export default function GeneralSettings({ data, setData }: { data: any, setData: (key: string, value: any) => void }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -178,6 +180,11 @@ export default function GeneralSettings({ data, setData }: { data: any, setData:
                         </div>
                     )}
                 </div>
+            </div>
+
+            <div className="space-y-8 border-t border-gray-100 pt-6">
+                <ContactSettings data={data} setData={setData} />
+                <SocialSettings data={data} setData={setData} />
             </div>
         </div>
     );

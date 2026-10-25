@@ -10,8 +10,12 @@ interface Props {
 
 export default function QuickAccessSettings({ data, setData, submit }: Props) {
     const selectedItems = Array.isArray(data.quick_access_items)
-        ? data.quick_access_items.filter(id => QUICK_ACCESS_ITEMS.some(item => item.id === id))
+        ? [...new Set(data.quick_access_items.filter(id => QUICK_ACCESS_ITEMS.some(item => item.id === id)))]
         : ['dashboard', 'users', 'tickets', 'live-chat', 'settings'];
+    const orderedItems = [
+        ...selectedItems.map(id => QUICK_ACCESS_ITEMS.find(item => item.id === id)!),
+        ...QUICK_ACCESS_ITEMS.filter(item => !selectedItems.includes(item.id)),
+    ];
 
     const toggleItem = (id: string) => {
         setData(
@@ -47,7 +51,7 @@ export default function QuickAccessSettings({ data, setData, submit }: Props) {
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {QUICK_ACCESS_ITEMS.map(item => {
+                {orderedItems.map(item => {
                     const selected = selectedItems.includes(item.id);
                     const selectedIndex = selectedItems.indexOf(item.id);
 

@@ -157,7 +157,7 @@ export default function OtpLoginForm({ captchaUrl, refreshCaptcha, onSwitchMetho
 
                     <button
                         disabled={loading}
-                        className="w-full bg-primary-600 text-white py-2 rounded-lg hover:bg-primary-700 transition flex items-center justify-center gap-2 font-bold text-xs shadow-sm shadow-primary-500/20 active:scale-[0.98] mt-2"
+                        className="login-submit w-full bg-primary-600 text-white py-2 rounded-lg hover:bg-primary-700 transition flex items-center justify-center gap-2 font-bold text-xs shadow-sm shadow-primary-500/20 active:scale-[0.98] mt-2"
                     >
                         {loading && <Loader2 className="animate-spin" size={16} />}
                         دریافت کد تایید
@@ -192,7 +192,7 @@ export default function OtpLoginForm({ captchaUrl, refreshCaptcha, onSwitchMetho
                     <div className="space-y-2">
                         <button
                             disabled={loading}
-                            className="w-full bg-primary-600 text-white py-2 rounded-lg hover:bg-primary-700 transition flex items-center justify-center gap-2 font-bold text-xs shadow-sm shadow-primary-500/20 active:scale-[0.98]"
+                            className="login-submit w-full bg-primary-600 text-white py-2 rounded-lg hover:bg-primary-700 transition flex items-center justify-center gap-2 font-bold text-xs shadow-sm shadow-primary-500/20 active:scale-[0.98]"
                         >
                             {loading && <Loader2 className="animate-spin" size={16} />}
                             ورود به حساب

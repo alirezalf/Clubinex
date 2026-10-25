@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clubinex-v2';
+const CACHE_NAME = 'clubinex-v3';
 
 self.addEventListener('install', (event) => {
     self.skipWaiting();
@@ -30,6 +30,7 @@ self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
 
     const url = new URL(event.request.url);
+    if (url.origin !== self.location.origin) return;
 
     // فایل‌های استاتیک: ابتدا کش، سپس شبکه
     if (url.pathname.startsWith('/build/') || url.pathname.match(/\.(png|jpg|jpeg|svg|gif|css|js|woff2?|eot|ttf|otf)$/)) {

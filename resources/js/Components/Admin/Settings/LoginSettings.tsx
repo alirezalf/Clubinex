@@ -36,6 +36,7 @@ export default function LoginSettings({ data, setData }: LoginSettingsProps) {
             login_tab_inactive_text: '#6b7280',
             login_tab_container_bg: '#f9fafb',
             login_card_glass: false,
+            login_slogan_color: '#ffffff',
         },
         modern: {
             login_layout_reversed: false,
@@ -53,6 +54,7 @@ export default function LoginSettings({ data, setData }: LoginSettingsProps) {
             login_tab_inactive_text: '#9ca3af',
             login_tab_container_bg: 'rgba(31, 41, 55, 0.5)',
             login_card_glass: true,
+            login_slogan_color: '#ffffff',
         },
         minimal: {
             login_layout_reversed: false,
@@ -71,7 +73,15 @@ export default function LoginSettings({ data, setData }: LoginSettingsProps) {
             login_tab_inactive_text: '#6b7280',
             login_tab_container_bg: 'transparent',
             login_card_glass: true,
+            login_slogan_color: '#334155',
         }
+    };
+
+    const applyTheme = (themeId: string) => {
+        const defaults = defaultSettings[themeId];
+        if (!defaults) return;
+        Object.entries(defaults).forEach(([key, value]) => setData(key, value));
+        setData('login_theme', themeId);
     };
 
     const handleResetDefaults = (themeId: string) => {
@@ -81,7 +91,6 @@ export default function LoginSettings({ data, setData }: LoginSettingsProps) {
                 Object.keys(defaults).forEach(key => {
                     setData(key, defaults[key]);
                 });
-                // Also set the theme itself
                 setData('login_theme', themeId);
             }
         }
@@ -137,14 +146,13 @@ export default function LoginSettings({ data, setData }: LoginSettingsProps) {
                     ))}
                 </div>
             </div>
-
             {/* Theme Selection */}
             {activeSection === 'theme' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {themes.map((theme) => (
                         <div
                             key={theme.id}
-                            onClick={() => setData('login_theme', theme.id)}
+                            onClick={() => applyTheme(theme.id)}
                             className={clsx(
                                 "relative cursor-pointer group rounded-2xl border-2 p-6 transition-all duration-300 hover:shadow-lg",
                                 data.login_theme === theme.id
@@ -163,6 +171,37 @@ export default function LoginSettings({ data, setData }: LoginSettingsProps) {
                                     <h4 className="font-bold text-gray-900 text-lg">{theme.name}</h4>
                                     <p className="text-sm text-gray-500 mt-1 leading-relaxed">{theme.description}</p>
                                 </div>
+                            </div>
+                            <div className="mt-5 overflow-hidden rounded-xl border border-gray-200 bg-gray-50 p-3" aria-hidden="true">
+                                {theme.id === 'classic' ? (
+                                    <div className="flex h-20 overflow-hidden rounded-lg border bg-white">
+                                        <div className="w-1/3 bg-gradient-to-br from-sky-600 to-cyan-400" />
+                                        <div className="flex flex-1 flex-col items-center justify-center gap-2 p-3">
+                                            <div className="h-2 w-1/2 rounded bg-gray-700" />
+                                            <div className="h-2 w-3/4 rounded bg-gray-200" />
+                                            <div className="h-3 w-full rounded bg-sky-600" />
+                                        </div>
+                                    </div>
+                                ) : theme.id === 'modern' ? (
+                                    <div className="flex h-20 overflow-hidden rounded-lg bg-slate-950 p-2">
+                                        <div className="flex w-1/2 flex-col justify-center gap-2 rounded bg-gradient-to-br from-indigo-900 via-violet-800 to-fuchsia-700 p-2">
+                                            <div className="h-2 w-2/3 rounded bg-white/80" />
+                                            <div className="h-2 w-full rounded bg-white/30" />
+                                        </div>
+                                        <div className="m-auto flex w-2/5 flex-col gap-2 rounded-lg bg-white/10 p-2">
+                                            <div className="h-2 w-2/3 rounded bg-white/70" />
+                                            <div className="h-3 rounded bg-indigo-500" />
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="flex h-20 items-center justify-center rounded-lg bg-gradient-to-br from-slate-100 via-white to-indigo-100">
+                                        <div className="flex w-1/2 flex-col items-center gap-2 rounded-xl border border-white bg-white/90 p-2 shadow-md">
+                                            <div className="h-2 w-1/2 rounded-full bg-slate-700" />
+                                            <div className="h-2 w-full rounded-full bg-slate-200" />
+                                            <div className="h-3 w-full rounded-full bg-slate-900" />
+                                        </div>
+                                    </div>
+                                )}
                             </div>
 
                             <button

@@ -405,6 +405,29 @@ export default function LiveChatSettings({ data, setData, admins, departments, d
                 </div>
                 <p className="mt-2 text-xs text-gray-500">رنگ آیکن از رنگ اصلی تم سایت پیروی می‌کند.</p>
             </div>
+            <section className="grid gap-4 rounded-2xl border border-gray-200 bg-gray-50/70 p-5 md:grid-cols-3">
+                <label className="text-sm font-semibold text-gray-700">
+                    اندازه آیکن شناور
+                    <div className="mt-2 flex items-center gap-3">
+                        <input type="range" min="44" max="80" step="2" value={Number(data.live_chat_icon_size || 56)} onChange={event => setData('live_chat_icon_size', event.target.value)} className="w-full accent-primary-600" />
+                        <span className="w-12 text-left text-xs text-gray-500" dir="ltr">{data.live_chat_icon_size || 56}px</span>
+                    </div>
+                </label>
+                <label className="text-sm font-semibold text-gray-700">
+                    جایگاه آیکن
+                    <select value={data.live_chat_position || 'bottom-left'} onChange={event => setData('live_chat_position', event.target.value)} className="mt-2 w-full rounded-xl border-gray-200 bg-white px-3 py-2.5 text-sm">
+                        <option value="bottom-left">پایین، سمت چپ</option>
+                        <option value="bottom-right">پایین، سمت راست</option>
+                    </select>
+                </label>
+                <label className="text-sm font-semibold text-gray-700">
+                    فاصله افقی از لبه
+                    <div className="mt-2 flex items-center gap-3">
+                        <input type="range" min="0" max="120" step="4" value={Number(data.live_chat_horizontal_offset ?? 20)} onChange={event => setData('live_chat_horizontal_offset', event.target.value)} className="w-full accent-primary-600" />
+                        <span className="w-12 text-left text-xs text-gray-500" dir="ltr">{data.live_chat_horizontal_offset ?? 20}px</span>
+                    </div>
+                </label>
+            </section>
 
             <div className="rounded-2xl border border-gray-200 p-5">
                 <label className="flex items-center justify-between gap-4">

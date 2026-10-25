@@ -60,6 +60,10 @@ class RoleSeeder extends Seeder
             'products.sync_wp',
             'products.approve',
             'rewards.approve',
+            'live_chat.view',
+            'live_chat.create',
+            'live_chat.edit',
+            'live_chat.delete',
             'live_chat.internal_notes',
         ];
 

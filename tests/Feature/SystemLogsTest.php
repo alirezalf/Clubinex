@@ -8,6 +8,26 @@ use Spatie\Permission\Models\Role;
 
 uses(RefreshDatabase::class);
 
+test('activity logs are not loaded until a filter is applied', function () {
+    $admin = User::factory()->create();
+    $admin->assignRole(Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']));
+    ActivityLog::create([
+        'user_id' => $admin->id,
+        'action' => 'user.login',
+        'action_group' => 'user',
+        'description' => 'ورود موفق',
+        'severity' => 'info',
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.logs'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Logs')
+            ->where('logs', null)
+            ->where('filterApplied', false));
+});
+
 test('admin activity logs filter by severity in the single system log page', function () {
     $admin = User::factory()->create();
     $admin->assignRole(Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']));
@@ -34,6 +54,7 @@ test('admin activity logs filter by severity in the single system log page', fun
             ->component('Admin/Logs')
             ->where('logs.total', 1)
             ->where('logs.data.0.severity', 'error')
+            ->where('filterApplied', true)
             ->where('filters.action', 'user')
             ->where('filters.severity', 'error'));
 });

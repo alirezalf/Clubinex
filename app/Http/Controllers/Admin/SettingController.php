@@ -26,6 +26,15 @@ class SettingController extends Controller
 
     public function index($tab = 'general')
     {
+        $activeSubTab = 'settings';
+        if ($tab === 'sms_templates') {
+            $tab = 'sms';
+            $activeSubTab = 'templates';
+        } elseif ($tab === 'email_themes') {
+            $tab = 'email';
+            $activeSubTab = 'templates';
+        }
+
         $settings = SystemSetting::all()->groupBy('group');
         $admins = collect();
         $roles = collect();
@@ -69,11 +78,7 @@ class SettingController extends Controller
             $emailThemes = EmailTheme::latest()->get();
         }
 
-        if ($tab === 'email_themes') {
-            $emailThemes = EmailTheme::latest()->get();
-        }
-
-        if ($tab === 'sms_templates') {
+        if ($tab === 'sms') {
             $smsTemplates = SmsTemplate::latest()->get();
         }
 
@@ -101,6 +106,7 @@ class SettingController extends Controller
 
         return Inertia::render('Admin/Settings', [
             'activeTab' => $tab,
+            'activeSubTab' => $activeSubTab,
             'settings' => $settings,
             'notificationTemplates' => $notificationTemplates,
             'emailThemes' => $emailThemes,

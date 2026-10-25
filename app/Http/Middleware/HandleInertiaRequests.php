@@ -100,8 +100,8 @@ class HandleInertiaRequests extends Middleware
                     'enable_live_chat_departments',
                 ];
                 foreach ($moduleKeys as $k) {
-                    $isEnabledInDb = isset($dbModules[$k]) && ($dbModules[$k] === '1' || $dbModules[$k] === true);
-                    $isAllowedByLicense = ! empty($licenseModules[$k]);
+                    $isEnabledInDb = filter_var($dbModules[$k] ?? false, FILTER_VALIDATE_BOOLEAN);
+                    $isAllowedByLicense = filter_var($licenseModules[$k] ?? false, FILTER_VALIDATE_BOOLEAN);
                     $effectiveModules[$k] = $isEnabledInDb && $isAllowedByLicense;
                 }
 

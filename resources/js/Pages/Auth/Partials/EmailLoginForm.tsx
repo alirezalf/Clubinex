@@ -83,7 +83,7 @@ export default function EmailLoginForm({ captchaUrl, refreshCaptcha, onSwitchMet
 
             <button
                 disabled={processing}
-                className="w-full bg-primary-600 text-white py-2 rounded-lg hover:bg-primary-700 transition flex items-center justify-center gap-2 font-bold text-xs shadow-sm shadow-primary-500/20 active:scale-[0.98] mt-2"
+                className="login-submit w-full bg-primary-600 text-white py-2 rounded-lg hover:bg-primary-700 transition flex items-center justify-center gap-2 font-bold text-xs shadow-sm shadow-primary-500/20 active:scale-[0.98] mt-2"
             >
                 {processing && <Loader2 className="animate-spin" size={16} />}
                 ورود

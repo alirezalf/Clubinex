@@ -4,7 +4,7 @@ import {
     MessageSquare, FileText, Package, Bell, BarChart2, Database,
     Layers, Gamepad2, ShieldCheck, UserPlus, FileQuestion,
     MonitorPlay, Star, Target, Heart, Box,
-    Globe, Palette, Share2, Smartphone, Mail, Headphones, Code, Zap
+    Globe, Palette, Smartphone, Mail, Headphones, Zap
 } from 'lucide-react';
 
 export const getMenuItems = (badgeCount: number = 0, notificationCount: number = 0) => [
@@ -228,15 +228,11 @@ export const getAdminItems = (badgeCount: number = 0, rewardsCount: number = 0, 
             { name: 'تنظیمات ورود', icon: User, href: route('admin.settings', { tab: 'login' }), group: 'admin' },
             { name: 'امنیت', icon: ShieldCheck, href: route('admin.settings', { tab: 'security' }), group: 'admin' },
             { name: 'تنظیمات درگاه', icon: Wallet, href: route('admin.settings', { tab: 'payment' }), group: 'admin' },
-            { name: 'اطلاعات تماس', icon: MessageSquare, href: route('admin.settings', { tab: 'contact' }), group: 'admin' },
-            { name: 'شبکه‌های اجتماعی', icon: Share2, href: route('admin.settings', { tab: 'social' }), group: 'admin' },
             { name: 'تنظیمات پیامک', icon: Smartphone, href: route('admin.settings', { tab: 'sms' }), group: 'admin' },
-            { name: 'قالب‌های پیامک', icon: MessageSquare, href: route('admin.settings', { tab: 'sms_templates' }), group: 'admin' },
             { name: 'تنظیمات ایمیل', icon: Mail, href: route('admin.settings', { tab: 'email' }), group: 'admin' },
             { name: 'تیکت و پشتیبانی', icon: Headphones, href: route('admin.settings', { tab: 'support' }), group: 'admin' },
             { name: 'تنظیمات گفت‌وگوی زنده', icon: MessageSquare, href: route('admin.settings', { tab: 'live_chat' }), group: 'admin', module: 'enable_live_chat' },
             { name: 'فروشگاه (WordPress)', icon: ShoppingCart, href: route('admin.settings', { tab: 'wordpress' }), group: 'admin' },
-            { name: 'قالب‌های ایمیل', icon: Code, href: route('admin.settings', { tab: 'email_themes' }), group: 'admin' },
             { name: 'ابزارهای سیستم', icon: Zap, href: route('admin.settings', { tab: 'system_tools' }), group: 'admin' },
             { name: 'تنظیمات رویدادها', icon: Bell, href: route('admin.settings', { tab: 'templates' }), group: 'admin' },
         ]

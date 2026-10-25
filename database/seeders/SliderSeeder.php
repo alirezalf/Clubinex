@@ -32,7 +32,7 @@ class SliderSeeder extends Seeder
 
         $homeSlides = [
             [
-                'image_path' => 'https://placehold.co/1920x800/1e293b/FFF?text=Welcome+To+Clubinex',
+                'image_path' => '/images/sliders/welcome.svg',
                 'title' => 'به باشگاه مشتریان خوش آمدید',
                 'description' => 'تجربه‌ای نوین از وفاداری و گیمیفیکیشن. با هر خرید امتیاز بگیرید و برنده شوید.',
                 'button_text' => 'شروع کنید',
@@ -46,7 +46,7 @@ class SliderSeeder extends Seeder
                 'order' => 1,
             ],
             [
-                'image_path' => 'https://placehold.co/1920x800/4f46e5/FFF?text=Win+Prizes',
+                'image_path' => '/images/sliders/win-prizes.svg',
                 'title' => 'گردونه شانس را بچرخانید!',
                 'description' => 'شانس خود را برای برنده شدن جوایز نفیس و امتیازات ویژه امتحان کنید.',
                 'button_text' => 'مشاهده جوایز',

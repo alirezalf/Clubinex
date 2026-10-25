@@ -5,16 +5,21 @@ import { QUICK_ACCESS_ITEMS, type QuickAccessItem } from '@/Components/QuickAcce
 interface Props {
     items: string[];
     isAdmin: boolean;
-    modules?: Record<string, boolean | string>;
+    modules?: Record<string, boolean | number | string>;
     permissions: string[];
 }
 
 export default function QuickAccessBar({ items, isAdmin, modules = {}, permissions }: Props) {
+    const isModuleEnabled = (module: string) => {
+        const value = modules[module];
+        return value === true || value === 1 || (typeof value === 'string' && ['1', 'true'].includes(value.toLowerCase()));
+    };
+
     const visibleItems = items
         .map(id => QUICK_ACCESS_ITEMS.find(item => item.id === id))
         .filter((item): item is QuickAccessItem => Boolean(item))
         .filter(item => (!item.adminOnly || isAdmin)
-            && (!item.module || modules[item.module] === true || modules[item.module] === '1')
+            && (!item.module || isModuleEnabled(item.module))
             && (!item.permission || permissions.includes(item.permission)));
 
     if (!isAdmin || !visibleItems.length) return null;
