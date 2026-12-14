@@ -1,5 +1,6 @@
 <?php
 
+// ایجاد جدول اسلایدرها و اسلایدها
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -8,76 +9,57 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // جدول گروه اسلایدر
         Schema::create('sliders', function (Blueprint $table) {
-            $table->id();
-            $table->string('title');
-            $table->string('location_key')->unique();
-            $table->string('height_class')->default('h-64');
-            $table->string('border_radius')->default('rounded-2xl');
-            $table->integer('interval')->default(5000);
-            $table->string('effect')->default('fade');
-            $table->integer('slides_per_view')->default(1);
-
-            // تنظیمات ظاهری
-            $table->boolean('loop')->default(true);
-            $table->string('direction')->default('ltr'); // ltr, rtl
-            $table->string('border_width')->default('0'); // 0, 2, 4, 8...
-            $table->string('border_color')->default('#000000');
-            $table->integer('gap')->default(0); // pixel val
-            $table->string('gap_color')->nullable(); // رنگ فضای خالی بین اسلایدها
-
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
+            $table->id(); // شناسه اسلایدر
+            $table->string('title'); // عنوان اسلایدر
+            $table->string('location_key')->unique(); // محل نمایش
+            $table->string('height_class')->default('h-64'); // ارتفاع اسلایدر
+            $table->string('border_radius')->default('rounded-2xl'); // گردی گوشه‌ها
+            $table->integer('interval')->default(5000); // فاصله جابه‌جایی
+            $table->string('effect')->default('fade'); // جلوه جابه‌جایی
+            $table->integer('slides_per_view')->default(1); // تعداد اسلایدهای نمایان
+            $table->boolean('loop')->default(true); // تکرار اسلایدها
+            $table->string('direction')->default('ltr'); // جهت نمایش
+            $table->string('border_width')->default('0'); // ضخامت کادر
+            $table->string('border_color')->default('#000000'); // رنگ کادر
+            $table->integer('gap')->default(0); // فاصله اسلایدها
+            $table->string('gap_color')->nullable(); // رنگ فاصله
+            $table->boolean('is_active')->default(true); // وضعیت فعالیت
+            $table->timestamps(); // زمان ایجاد و ویرایش
         });
 
-        // جدول آیتم‌های اسلایدر
         Schema::create('slides', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('slider_id')->constrained('sliders')->onDelete('cascade');
-            $table->string('image_path')->nullable();
-            $table->string('bg_color')->nullable();
-            $table->string('bg_text')->nullable(); // واترمارک
-
-            // محتوا
-            $table->string('title')->nullable();
-            $table->text('description')->nullable();
-            $table->string('button_text')->nullable();
-            $table->string('button_link')->nullable();
-
-            // موقعیت‌دهی
-            $table->string('content_position')->default('center-center');
-            $table->string('btn_relative_pos')->default('below');
-            $table->string('btn_pos_type')->default('relative');
-            $table->string('btn_custom_pos')->nullable();
-
-            // استایل ظاهری
-            $table->string('text_color')->default('text-white');
-            $table->string('text_size')->default('text-3xl');
-
-            // استایل‌های جدید برای توضیحات و فاصله
+            $table->id(); // شناسه اسلاید
+            $table->foreignId('slider_id')->constrained('sliders')->onDelete('cascade'); // اسلایدر مربوط
+            $table->string('image_path')->nullable(); // مسیر تصویر
+            $table->string('bg_color')->nullable(); // رنگ پس‌زمینه
+            $table->string('bg_text')->nullable(); // نوشته پس‌زمینه
+            $table->string('title')->nullable(); // عنوان اسلاید
+            $table->text('description')->nullable(); // توضیحات اسلاید
+            $table->string('button_text')->nullable(); // متن دکمه
+            $table->string('button_link')->nullable(); // پیوند دکمه
+            $table->string('content_position')->default('center-center'); // جایگاه محتوا
+            $table->string('btn_relative_pos')->default('below'); // جایگاه دکمه
+            $table->string('btn_pos_type')->default('relative'); // نوع جایگاه دکمه
+            $table->string('btn_custom_pos')->nullable(); // جایگاه سفارشی دکمه
+            $table->string('text_color')->default('text-white'); // رنگ نوشته
+            $table->string('text_size')->default('text-3xl'); // اندازه نوشته
             $table->string('desc_color')->nullable(); // رنگ توضیحات
-            $table->string('desc_size')->default('text-base'); // سایز توضیحات
-            $table->integer('gap_y')->default(10); // فاصله عمودی بین عنوان و توضیحات (px)
-
-            $table->string('button_color')->default('#ffffff');
-            $table->string('button_bg_color')->default('#0284c7');
-            $table->string('button_size')->default('md');
-
-            // انیمیشن‌ها
-            $table->string('anim_speed')->default('normal');
-            $table->string('text_anim_in')->default('fade-in-up');
-            $table->string('text_anim_out')->default('fade-out');
-            $table->string('btn_anim_in')->default('fade-in-up');
-            $table->string('btn_anim_out')->default('fade-out');
-
-            // فیلدهای قدیمی
-            $table->string('text_position')->nullable();
-            $table->string('animation_type')->nullable();
-
-            $table->integer('order')->default(0);
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
+            $table->string('desc_size')->default('text-base'); // اندازه توضیحات
+            $table->integer('gap_y')->default(10); // فاصله عمودی محتوا
+            $table->string('button_color')->default('#ffffff'); // رنگ متن دکمه
+            $table->string('button_bg_color')->default('#0284c7'); // رنگ پس‌زمینه دکمه
+            $table->string('button_size')->default('md'); // اندازه دکمه
+            $table->string('anim_speed')->default('normal'); // سرعت انیمیشن
+            $table->string('text_anim_in')->default('fade-in-up'); // انیمیشن ورود نوشته
+            $table->string('text_anim_out')->default('fade-out'); // انیمیشن خروج نوشته
+            $table->string('btn_anim_in')->default('fade-in-up'); // انیمیشن ورود دکمه
+            $table->string('btn_anim_out')->default('fade-out'); // انیمیشن خروج دکمه
+            $table->string('text_position')->nullable(); // جایگاه قدیمی نوشته
+            $table->string('animation_type')->nullable(); // نوع انیمیشن قدیمی
+            $table->integer('order')->default(0); // ترتیب نمایش
+            $table->boolean('is_active')->default(true); // وضعیت فعالیت
+            $table->timestamps(); // زمان ایجاد و ویرایش
         });
     }
 

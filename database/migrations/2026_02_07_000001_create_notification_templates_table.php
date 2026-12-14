@@ -1,5 +1,6 @@
 <?php
 
+// ایجاد جدول قالب‌های اعلان
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -9,27 +10,25 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('notification_templates', function (Blueprint $table) {
-            $table->id();
-            $table->string('event_name')->unique(); // مثلا: user_registered, reward_redeemed
-            $table->string('title_fa'); // عنوان فارسی برای نمایش به ادمین
-            $table->text('variables')->nullable(); // متغیرهای قابل استفاده (مثلا: {name}, {code})
+            $table->id(); // شناسه قالب
+            $table->string('event_name')->unique(); // نام رویداد
+            $table->string('title_fa'); // عنوان فارسی
+            $table->text('variables')->nullable(); // متغیرهای قالب
 
-            // تنظیمات کانال‌ها
-            $table->boolean('sms_active')->default(false);
-            $table->text('sms_pattern')->nullable(); // متن یا پترن پیامک
-            $table->string('sms_template_id')->nullable();
+            $table->boolean('sms_active')->default(false); // فعال‌بودن پیامک
+            $table->text('sms_pattern')->nullable(); // متن پیامک
+            $table->string('sms_template_id')->nullable(); // شناسه قالب پیامک
 
-            $table->boolean('email_active')->default(false);
-            $table->string('email_subject')->nullable();
-            $table->text('email_body')->nullable(); // می‌تواند HTML باشد
+            $table->boolean('email_active')->default(false); // فعال‌بودن ایمیل
+            $table->string('email_subject')->nullable(); // موضوع ایمیل
+            $table->text('email_body')->nullable(); // متن ایمیل
 
-            // ادغام شده: اتصال به تم ایمیل
-            $table->foreignId('email_theme_id')->nullable()->constrained('email_themes')->nullOnDelete();
+            $table->foreignId('email_theme_id')->nullable()->constrained('email_themes')->nullOnDelete(); // قالب ظاهری ایمیل
 
-            $table->boolean('database_active')->default(true); // نوتیفیکیشن داخلی پنل
-            $table->text('database_message')->nullable();
+            $table->boolean('database_active')->default(true); // فعال‌بودن اعلان داخلی
+            $table->text('database_message')->nullable(); // متن اعلان داخلی
 
-            $table->timestamps();
+            $table->timestamps(); // زمان ایجاد و ویرایش
         });
     }
 

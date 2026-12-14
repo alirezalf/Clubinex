@@ -56,12 +56,12 @@ class SettingSeeder extends Seeder
 
             // تنظیمات پیامک
             ['group' => 'sms', 'key' => 'sms_provider', 'value' => 'kavenegar', 'type' => 'string', 'is_public' => false, 'label' => 'سرویس دهنده پیامک'],
-            ['group' => 'sms', 'key' => 'sms_api_key', 'value' => '', 'type' => 'string', 'is_public' => false, 'label' => 'کلید API پیامک'],
+            ['group' => 'sms', 'key' => 'sms_api_key', 'value' => config('services.smsir.api_key', ''), 'type' => 'string', 'is_public' => false, 'label' => 'کلید API پیامک'],
             ['group' => 'sms', 'key' => 'sms_username', 'value' => '', 'type' => 'string', 'is_public' => false, 'label' => 'نام کاربری پنل پیامک'],
             ['group' => 'sms', 'key' => 'sms_password', 'value' => '', 'type' => 'string', 'is_public' => false, 'label' => 'رمز عبور پنل پیامک'],
             ['group' => 'sms', 'key' => 'sms_sender', 'value' => '10002000', 'type' => 'string', 'is_public' => false, 'label' => 'شماره فرستنده پیامک'],
             ['group' => 'sms', 'key' => 'resend_interval', 'value' => 120, 'type' => 'number', 'is_public' => true, 'label' => 'فاصله ارسال مجدد (ثانیه)'],
-            ['group' => 'sms', 'key' => 'sms_ir_template_id', 'value' => '', 'type' => 'string', 'is_public' => false, 'label' => 'شناسه قالب SMS.ir'],
+            ['group' => 'sms', 'key' => 'sms_ir_template_id', 'value' => config('services.smsir.template_id', ''), 'type' => 'string', 'is_public' => false, 'label' => 'شناسه قالب SMS.ir'],
             ['group' => 'sms', 'key' => 'sms_ir_parameter_name', 'value' => 'Code', 'type' => 'string', 'is_public' => false, 'label' => 'نام پارامتر SMS.ir'],
 
             // تنظیمات درگاه پرداخت

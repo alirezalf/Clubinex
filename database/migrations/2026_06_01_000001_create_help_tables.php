@@ -1,5 +1,6 @@
 <?php
 
+// ایجاد جدول دسته‌بندی و مقاله‌های راهنما
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -12,24 +13,24 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('help_categories', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('slug')->unique();
-            $table->string('icon')->nullable();
-            $table->string('color')->default('text-blue-600');
-            $table->string('bg')->default('bg-blue-100');
-            $table->integer('sort_order')->default(0);
-            $table->timestamps();
+            $table->id(); // شناسه دسته
+            $table->string('name'); // نام دسته
+            $table->string('slug')->unique(); // نامک دسته
+            $table->string('icon')->nullable(); // آیکون دسته
+            $table->string('color')->default('text-blue-600'); // رنگ نوشته
+            $table->string('bg')->default('bg-blue-100'); // رنگ پس‌زمینه
+            $table->integer('sort_order')->default(0); // ترتیب نمایش
+            $table->timestamps(); // زمان ایجاد و ویرایش
         });
 
         Schema::create('help_articles', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('help_category_id')->constrained()->cascadeOnDelete();
-            $table->string('title');
-            $table->string('slug')->unique();
-            $table->text('content');
-            $table->integer('sort_order')->default(0);
-            $table->timestamps();
+            $table->id(); // شناسه مقاله
+            $table->foreignId('help_category_id')->constrained()->cascadeOnDelete(); // دسته مقاله
+            $table->string('title'); // عنوان مقاله
+            $table->string('slug')->unique(); // نامک مقاله
+            $table->text('content'); // محتوای مقاله
+            $table->integer('sort_order')->default(0); // ترتیب نمایش
+            $table->timestamps(); // زمان ایجاد و ویرایش
         });
     }
 

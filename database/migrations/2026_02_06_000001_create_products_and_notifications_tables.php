@@ -1,5 +1,6 @@
 <?php
 
+// ایجاد جدول محصولات، درخواست ثبت محصول و اعلان‌ها
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -8,92 +9,81 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // 1. جدول دسته‌بندی محصولات
         Schema::create('categories', function (Blueprint $table) {
-            $table->id();
-            // ادغام شده: والد دسته‌بندی
-            $table->foreignId('parent_id')->nullable()->constrained('categories')->nullOnDelete();
-            $table->unsignedBigInteger('wp_id')->nullable()->index(); // شناسه در وردپرس
-            $table->string('title');
-            $table->string('slug')->unique();
-            $table->string('icon')->nullable();
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
-            $table->softDeletes();
+            $table->id(); // شناسه دسته
+            $table->foreignId('parent_id')->nullable()->constrained('categories')->nullOnDelete(); // دسته والد
+            $table->unsignedBigInteger('wp_id')->nullable()->index(); // شناسه وردپرس
+            $table->string('title'); // نام دسته
+            $table->string('slug')->unique(); // نامک دسته
+            $table->string('icon')->nullable(); // آیکون دسته
+            $table->boolean('is_active')->default(true); // وضعیت فعالیت
+            $table->timestamps(); // زمان ایجاد و ویرایش
+            $table->softDeletes(); // زمان حذف نرم
         });
 
-        // 2. جدول محصولات
         Schema::create('products', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('wp_id')->nullable()->index(); // شناسه در وردپرس
-            $table->foreignId('category_id')->nullable()->constrained('categories')->onDelete('set null');
-            $table->string('title');
-            $table->string('model_name')->nullable(); // نام مدل
-            $table->string('brand')->nullable(); // برند
-            $table->text('description')->nullable();
-            $table->string('image')->nullable();
-            $table->integer('points_value')->default(0); // امتیازی که کاربر با ثبت این محصول می‌گیرد
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
-            $table->softDeletes();
+            $table->id(); // شناسه محصول
+            $table->unsignedBigInteger('wp_id')->nullable()->index(); // شناسه وردپرس
+            $table->foreignId('category_id')->nullable()->constrained('categories')->onDelete('set null'); // دسته محصول
+            $table->string('title'); // نام محصول
+            $table->string('model_name')->nullable(); // مدل محصول
+            $table->string('brand')->nullable(); // برند محصول
+            $table->text('description')->nullable(); // توضیحات محصول
+            $table->string('image')->nullable(); // تصویر محصول
+            $table->integer('points_value')->default(0); // امتیاز ثبت محصول
+            $table->boolean('is_active')->default(true); // وضعیت فعالیت
+            $table->timestamps(); // زمان ایجاد و ویرایش
+            $table->softDeletes(); // زمان حذف نرم
         });
 
-        // 3. جدول سریال‌های محصول (برای سریال‌های از پیش تعریف شده توسط ادمین/اکسل)
         Schema::create('product_serials', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('product_id')->constrained('products')->onDelete('cascade');
-            $table->string('serial_code')->unique(); // کد یکتای روی محصول
-            $table->boolean('is_used')->default(false); // آیا استفاده شده؟
-            $table->foreignId('used_by')->nullable()->constrained('users'); // چه کسی استفاده کرده
-            $table->timestamp('used_at')->nullable(); // کی استفاده شده
-            $table->timestamps();
+            $table->id(); // شناسه سریال
+            $table->foreignId('product_id')->constrained('products')->onDelete('cascade'); // محصول مربوط
+            $table->string('serial_code')->unique(); // کد سریال
+            $table->boolean('is_used')->default(false); // وضعیت استفاده
+            $table->foreignId('used_by')->nullable()->constrained('users'); // کاربر استفاده‌کننده
+            $table->timestamp('used_at')->nullable(); // زمان استفاده
+            $table->timestamps(); // زمان ایجاد و ویرایش
         });
 
-        // 4. جدول درخواست‌های ثبت محصول توسط کاربر (سناریوی جدید)
         Schema::create('product_registrations', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->constrained('users');
+            $table->id(); // شناسه درخواست
+            $table->foreignId('user_id')->constrained('users'); // کاربر درخواست‌دهنده
 
-            // اطلاعات محصول
-            $table->string('product_name');
-            $table->string('product_model');
-            $table->string('product_brand')->nullable();
-            $table->string('serial_code');
-            $table->foreignId('category_id')->nullable()->constrained('categories');
+            $table->string('product_name'); // نام محصول
+            $table->string('product_model'); // مدل محصول
+            $table->string('product_brand')->nullable(); // برند محصول
+            $table->string('serial_code'); // کد سریال
+            $table->foreignId('category_id')->nullable()->constrained('categories'); // دسته محصول
 
-            // تصاویر
-            $table->string('product_image')->nullable();
+            $table->string('product_image')->nullable(); // تصویر محصول
             $table->string('invoice_image')->nullable(); // تصویر فاکتور
 
-            // نقش‌ها (مشتری، فروشنده، معرف)
-            $table->enum('customer_type', ['owner', 'other'])->default('owner');
-            $table->string('customer_mobile')->nullable();
+            $table->enum('customer_type', ['owner', 'other'])->default('owner'); // نوع خریدار
+            $table->string('customer_mobile')->nullable(); // موبایل خریدار
 
-            $table->enum('seller_type', ['none', 'owner', 'other'])->default('none');
-            $table->string('seller_mobile')->nullable();
+            $table->enum('seller_type', ['none', 'owner', 'other'])->default('none'); // نوع فروشنده
+            $table->string('seller_mobile')->nullable(); // موبایل فروشنده
 
-            $table->enum('introducer_type', ['none', 'owner', 'other'])->default('none');
-            $table->string('introducer_mobile')->nullable();
+            $table->enum('introducer_type', ['none', 'owner', 'other'])->default('none'); // نوع معرف
+            $table->string('introducer_mobile')->nullable(); // موبایل معرف
 
-            // وضعیت گارانتی
-            $table->enum('warranty_status', ['no_guarantee', 'request_activation', 'already_active'])->default('request_activation');
+            $table->enum('warranty_status', ['no_guarantee', 'request_activation', 'already_active'])->default('request_activation'); // وضعیت ضمانت
 
-            // وضعیت درخواست
-            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
-            $table->text('admin_note')->nullable();
-            $table->foreignId('admin_id')->nullable()->constrained('users');
+            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending'); // وضعیت درخواست
+            $table->text('admin_note')->nullable(); // یادداشت مدیر
+            $table->foreignId('admin_id')->nullable()->constrained('users'); // مدیر رسیدگی‌کننده
 
-            $table->timestamps();
+            $table->timestamps(); // زمان ایجاد و ویرایش
         });
 
-        // 5. جدول استاندارد نوتیفیکیشن لاراول
         Schema::create('notifications', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->string('type');
-            $table->morphs('notifiable');
-            $table->text('data');
-            $table->timestamp('read_at')->nullable();
-            $table->timestamps();
+            $table->uuid('id')->primary(); // شناسه اعلان
+            $table->string('type'); // نوع اعلان
+            $table->morphs('notifiable'); // دریافت‌کننده اعلان
+            $table->text('data'); // محتوای اعلان
+            $table->timestamp('read_at')->nullable(); // زمان خواندن
+            $table->timestamps(); // زمان ایجاد و ویرایش
         });
     }
 

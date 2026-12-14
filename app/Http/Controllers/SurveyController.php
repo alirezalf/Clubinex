@@ -129,7 +129,10 @@ class SurveyController extends Controller
 
         // تایمر مرورگر قابل اتکا نیست؛ شروع آزمون در نشست سمت سرور نگهداری می‌شود.
         if ($survey->duration_minutes) {
-            session()->putIfAbsent("survey_started_at_{$survey->id}", now()->timestamp);
+            $sessionKey = "survey_started_at_{$survey->id}";
+            if (!session()->has($sessionKey)) {
+                session()->put($sessionKey, now()->timestamp);
+            }
         }
 
         return Inertia::render('Surveys/Show', [
