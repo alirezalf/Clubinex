@@ -10,6 +10,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class SendSms implements ShouldQueue
 {
@@ -92,8 +93,7 @@ class SendSms implements ShouldQueue
                 // ارسال پیام عادی
                 $success = $driver->sendBulk($this->mobile, $this->message);
                 Log::info('SMS BULK DEBUG', [
-                    'mobile' => $this->mobile,
-                    'message' => $this->message,
+                    'mobile' => Str::mask($this->mobile, '*', 3, -2),
                     'provider_response' => $success ? 'success' : 'failed'
                 ]);
             }
@@ -105,7 +105,7 @@ class SendSms implements ShouldQueue
                 ]);
 
                 Log::info('SMS sent successfully', [
-                    'mobile' => $this->mobile,
+                    'mobile' => Str::mask($this->mobile, '*', 3, -2),
                     'type' => $this->templateId ? 'verify' : 'bulk'
                 ]);
             } else {
@@ -119,7 +119,7 @@ class SendSms implements ShouldQueue
             ]);
 
             Log::error('SMS sending failed', [
-                'mobile' => $this->mobile,
+                'mobile' => Str::mask($this->mobile, '*', 3, -2),
                 'error' => $e->getMessage(),
                 'provider' => $provider
             ]);

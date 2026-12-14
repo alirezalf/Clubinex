@@ -6,6 +6,7 @@ use App\Models\SystemSetting;
 use App\Services\SMS\SmsProviderInterface;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class SmsIrDriver implements SmsProviderInterface
 {
@@ -58,12 +59,11 @@ class SmsIrDriver implements SmsProviderInterface
 
             Log::info('SMSIR Verify Response', [
                 'request' => [
-                    'mobile' => $mobile,
+                    'mobile' => Str::mask($mobile, '*', 3, -2),
                     'templateId' => $templateId,
-                    'parameters' => $parameters
                 ],
                 'response_status' => $response->status(),
-                'response_body' => $response->body()
+                'provider_status' => $response->json('status'),
             ]);
 
             return $response->successful() && $response->json('status') == 1;
@@ -120,15 +120,12 @@ class SmsIrDriver implements SmsProviderInterface
                 'Mobiles' => is_array($mobile) ? $mobile : [$mobile],
             ]);
 
-            // فقط این یک لاگ رو نگه دار
             Log::info('SMSIR RAW RESPONSE', [
                 'request' => [
-                    'mobile' => $mobile,
-                    'message' => $message,
-                    'sender' => $this->sender
+                    'mobile' => Str::mask($mobile, '*', 3, -2),
                 ],
                 'response_status' => $response->status(),
-                'response_body' => $response->body()
+                'provider_status' => $response->json('status'),
             ]);
 
             if (!$response->successful()) {
