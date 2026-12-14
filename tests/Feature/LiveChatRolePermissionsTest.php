@@ -1,5 +1,6 @@
 <?php
 
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 
@@ -10,8 +11,7 @@ test('live chat permissions are repaired for support roles that already exist', 
         Role::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
     }
 
-    $migration = require base_path('database/migrations/2026_10_16_000006_repair_live_chat_admin_permissions.php');
-    $migration->up();
+    (new RoleSeeder)->run();
 
     $admin = Role::findByName('admin');
     $superAdmin = Role::findByName('super-admin');

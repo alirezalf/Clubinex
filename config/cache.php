@@ -17,6 +17,18 @@ return [
 
     'default' => env('CACHE_STORE', 'database'),
 
+    'serializable_classes' => [
+        App\Models\Club::class,
+        App\Models\HelpArticle::class,
+        App\Models\HelpCategory::class,
+        App\Models\Slide::class,
+        App\Models\Slider::class,
+        App\Models\SystemSetting::class,
+        Spatie\Permission\Models\Permission::class,
+        Illuminate\Database\Eloquent\Collection::class,
+        Illuminate\Support\Collection::class,
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Cache Stores

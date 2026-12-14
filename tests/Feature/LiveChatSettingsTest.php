@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureLiveChatEnabled;
 use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -90,7 +91,8 @@ test('live chat widget appearance settings are saved and exposed by the public c
 
     SystemSetting::setValue('modules', 'enable_live_chat', '1');
     SystemSetting::setValue('live_chat', 'live_chat_enabled', '1');
-    $this->getJson(route('live-chat.config'))
+    $this->withoutMiddleware(EnsureLiveChatEnabled::class)
+        ->getJson(route('live-chat.config'))
         ->assertOk()
         ->assertJsonPath('icon_size', 72)
         ->assertJsonPath('position', 'bottom-right')

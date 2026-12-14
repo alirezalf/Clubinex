@@ -10,12 +10,14 @@ use Spatie\Permission\Models\Role;
 uses(RefreshDatabase::class);
 
 test('live chat stays hidden unless its signed license module is granted', function () {
+    SystemSetting::setValue('general', 'license_key', 'invalid-test-license');
     SystemSetting::setValue('modules', 'enable_live_chat', '1');
 
     $this->getJson(route('live-chat.config'))->assertNotFound();
 });
 
 test('live chat departments stay unavailable unless their signed license module is granted', function () {
+    SystemSetting::setValue('general', 'license_key', 'invalid-test-license');
     SystemSetting::setValue('modules', 'enable_live_chat_departments', '1');
     $role = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
     $role->givePermissionTo([

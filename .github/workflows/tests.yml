@@ -19,9 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # PHP 8.5 is not yet supported by the locked dependency set
-        # (phpoffice/phpspreadsheet requires <8.5).
-        php-version: ['8.4']
+        php-version: ['8.5']
 
     steps:
       - name: Checkout code
