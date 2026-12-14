@@ -218,9 +218,9 @@ export default function GuestLayout({ children }: PropsWithChildren) {
                         ? 'bg-white/70 backdrop-blur-2xl shadow-lg shadow-indigo-900/5'
                         : 'bg-white/85 backdrop-blur-xl'
                 }`}>
-                    <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
 
-                        <Link href="/" className="group flex items-center gap-3 shrink-0">
+                        <Link href="/" className="group flex min-w-0 items-center gap-3 shrink-0">
                             {site?.logo ? (
                                 <img
                                     src={site.logo}
@@ -239,7 +239,7 @@ export default function GuestLayout({ children }: PropsWithChildren) {
                                     <span className="relative">{site?.name?.charAt(0)}</span>
                                 </div>
                             )}
-                            <span className="font-black text-xl text-gray-800 group-hover:text-purple-700 transition-colors">
+                            <span className="max-w-[calc(100vw-9rem)] truncate font-black text-xl text-gray-800 group-hover:text-purple-700 transition-colors">
                                 {site?.name}
                             </span>
                         </Link>
@@ -339,7 +339,7 @@ export default function GuestLayout({ children }: PropsWithChildren) {
                             {auth.user ? (
                                 <Link
                                     href={route('dashboard')}
-                                    className="group relative flex items-center gap-2 px-5 py-2.5 rounded-xl text-white shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 hover:-translate-y-0.5 transition-all duration-300 font-medium text-sm overflow-hidden"
+                                    className="group relative hidden items-center gap-2 px-5 py-2.5 rounded-xl text-white shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 hover:-translate-y-0.5 transition-all duration-300 font-medium text-sm overflow-hidden md:flex"
                                 >
                                     <span
                                         className="absolute inset-0 animate-gradient"
@@ -355,7 +355,7 @@ export default function GuestLayout({ children }: PropsWithChildren) {
                             ) : (
                                 <Link
                                     href={route('login')}
-                                    className="group relative px-5 py-2.5 rounded-xl text-white font-bold text-sm shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 hover:-translate-y-0.5 transition-all duration-300 overflow-hidden"
+                                    className="group relative hidden px-5 py-2.5 rounded-xl text-white font-bold text-sm shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 hover:-translate-y-0.5 transition-all duration-300 overflow-hidden md:block"
                                 >
                                     <span
                                         className="absolute inset-0 animate-gradient"
